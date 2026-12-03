@@ -12,6 +12,8 @@ export default [
       '**/vite.config.*.timestamp*',
       '**/vitest.config.*.timestamp*',
       'apps/api/src/db/migrations/**',
+      // Ported static app, served as-is; see "Johannesburg Intelligence" in CLAUDE.md.
+      '**/public/intelligence/**',
     ],
   },
   {

@@ -9,3 +9,6 @@ package-lock.json
 
 # drizzle-kit owns these; reformatting breaks its checksums.
 apps/api/src/db/migrations
+
+# Ported static app with minified data; see "Johannesburg Intelligence" in CLAUDE.md.
+apps/web/public/intelligence
