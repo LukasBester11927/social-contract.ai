@@ -1295,6 +1295,41 @@ read `""` as "unchanged" while the other reads it as "clear this".
 `Number(value)` and `Number('')` is 0, so a blank population field would
 record a municipality with nobody in it.
 
+## Johannesburg Intelligence (static page)
+
+`apps/web/public/intelligence/johannesburg/` is a self-contained app (its own
+HTML, script, stylesheet and `data/*.json`) ported from a prototype built
+outside this repo. Angular copies it into the build untouched, and the
+dashboard sidebar links to it with a plain `href`. It is not an Angular route,
+reads no API and has its own header, so it looks nothing like the rest of the
+portal. Porting it into proper components over the stats API is the real
+version of this page.
+
+Things that are easy to get wrong:
+
+- **Script and stylesheet names carry a content hash.** `deploy-web.sh`
+  caches every `.js` and `.css` for a year as immutable, which is right for
+  Angular's hashed chunks and wrong for a file that keeps its name. Edit
+  `app.<hash>.js` and it must be renamed, with `index.html` updated; `core`
+  is imported by name from `app`, so changing it renames both.
+- **The data is `.json`, which revalidates**, so a monthly update is a change
+  to `data/` alone.
+- **Link to `index.html`, not the folder.** The S3 origin does not resolve a
+  directory to its index, and CloudFront's SPA fallback answers the miss with
+  the Angular app.
+- **It is not gated.** Anything in `public/` is a static file anyone can
+  fetch, so the sidebar link is navigation, not access control (the same
+  point as "Municipality access" above). It carries a `noindex` tag. Keep
+  nothing in it that should be private.
+- **Its text is ASCII escapes.** The source citations quote documents with
+  en-dashes and curly quotes, so the files hold them as Unicode escape
+  sequences (JS, JSON) and named entities (HTML). That passes the punctuation
+  check without changing what is shown. A hand edit has to do the same.
+- **The agent box answers with cited search results only.** The prototype
+  asked a model through its original host, which does not exist here; it
+  falls back to the search without an error. A real agent needs an API route
+  and a model key.
+
 ## Not built yet
 
 Change-password. `changePasswordSchema` and `ChangePasswordRequest` exist and

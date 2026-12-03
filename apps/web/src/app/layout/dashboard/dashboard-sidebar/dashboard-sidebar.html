@@ -186,6 +186,22 @@
       }
     </li>
 
+    <!-- A plain href, not a routerLink: the page is a standalone static app in
+         public/intelligence/johannesburg, outside Angular's router. The file
+         name is spelt out because CloudFront's SPA fallback would answer a bare
+         directory path with the Angular index.html instead. It is not behind
+         the municipality access gate; see CLAUDE.md. -->
+    <li>
+      <a
+        class="sidebar__link"
+        href="/intelligence/johannesburg/index.html"
+        [matTooltip]="rail() ? 'Johannesburg Intelligence' : ''"
+      >
+        <mat-icon aria-hidden="true">insights</mat-icon>
+        <span>Johannesburg Intelligence</span>
+      </a>
+    </li>
+
     <!-- Phase 2, hidden for the same reason as the two above: `/phase-2`
          renders the same "coming soon" placeholder, and the rail should not
          advertise a release that has nothing behind it yet.

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="scai-static" content="1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>City of Johannesburg · social-contract.ai</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.ab967ec0.css">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<script type="module" src="app.3ee47fec.js"></script>
+<script>try{if(localStorage.getItem("scai-mode")==="dark")document.documentElement.dataset.theme="dark"}catch(e){}</script>
+</head>
+<body>
+<header class="term">
+ <div class="bar">
+  <span class="logo"><svg viewBox="0 0 127 126" aria-hidden="true"><path d="M0 74 L0 126 L88 126 L88 30 C65 49 38 65 0 74 Z" fill="#0647C8"/><path d="M35 55 L35 126 L108 126 L108 14 C89 32 65 46 35 55 Z" fill="#0B63E5" opacity="0.92"/><path d="M70 39 L70 126 L127 126 L127 0 C112 16 93 29 70 39 Z" fill="#4B9CF5" opacity="0.72"/></svg>social-contract.ai</span>
+  <span class="sec">JHB</span><span class="path">City of Johannesburg · Metropolitan Municipality · Gauteng</span>
+  <form class="cmd" id="cmdf" autocomplete="off"><label for="cmd" class="pr">JHB&nbsp;&lt;GO&gt;</label><input id="cmd" spellcheck="false" placeholder="Type a function (OV, GP, CAP, AUD, WATER, BID, HELP) or a question, then Enter. Press / to focus."></form>
+  <div class="mode" role="group" aria-label="Colour mode"><button type="button" data-mode="light" aria-pressed="true">Light</button><button type="button" data-mode="dark" aria-pressed="false">Dark</button></div>
+  <span class="clock" id="clock"></span>
+ </div>
+ <div class="tickerbar" aria-label="Latest scores">
+  <span class="tk-label" id="tklabel">LATEST</span>
+  <div class="tk-track"><div class="tk-move" id="tk"></div></div>
+ </div>
+ <nav class="fkeys" role="tablist" id="tabs">
+  <button class="tab" role="tab" data-v="overview"><b>1</b>OV<span>Overview</span></button>
+  <button class="tab" role="tab" data-v="pillars"><b>2</b>GP<span>Governance Pillars</span></button>
+  <button class="tab" role="tab" data-v="sectors"><b>3</b>SEC<span>Sectors</span></button>
+  <button class="tab" role="tab" data-v="projects"><b>4</b>PROJ<span>Projects</span></button>
+  <button class="tab" role="tab" data-v="capital"><b>5</b>CAP<span>Capital</span></button>
+  <button class="tab" role="tab" data-v="audit"><b>6</b>AUD<span>Audit</span></button>
+  <button class="tab" role="tab" data-v="diligence"><b>7</b>BID<span>Bid check</span></button>
+  <button class="tab" role="tab" data-v="sources"><b>8</b>SRC<span>Sources</span></button>
+  <span class="fk-help">Keys 1&ndash;8 · / command line · HELP</span>
+ </nav>
+</header>
+<div class="wrap">
+<section class="agent" aria-label="social-contract.ai Agent">
+  <div class="ag-h"><div class="t">Ask the Johannesburg Agent</div><div class="s">Answers about Johannesburg and its entities from the index, AGSA audits, Treasury returns, entity reports and 577 capital projects (FY2025/26). Every figure carries its source.</div></div>
+  <form class="ag-f" id="agf"><textarea id="q" rows="1" placeholder="Ask about Johannesburg, an entity, a project or a risk&hellip; e.g. Can the City pay a contractor on time?"></textarea><button id="send" type="submit">Ask</button></form>
+  <div class="chips" id="chips"></div>
+  <div class="ag-log" id="log" hidden></div>
+</section>
+<div class="main" id="main"><div class="card"><h3>Loading</h3></div></div>
+</div>
+<div class="tip" id="tip"></div>
+</body>
+</html>
