@@ -1,0 +1,119 @@
+# Full stack: Postgres 17 + API + web behind nginx.
+#   cp .env.example .env && docker compose up -d --build
+#   open http://localhost:8080
+#
+# For day-to-day development run only the database (docker-compose.dev.yml)
+# and start web and api with `npm start`.
+
+name: social-contracts
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-social_contracts}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-social_contracts}
+      POSTGRES_DB: ${POSTGRES_DB:-social_contracts}
+      # Deterministic collation, so index ordering matches across machines.
+      POSTGRES_INITDB_ARGS: '--locale-provider=icu --icu-locale=en-ZA --encoding=UTF8'
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        [
+          'CMD-SHELL',
+          'pg_isready -U ${POSTGRES_USER:-social_contracts} -d ${POSTGRES_DB:-social_contracts}',
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      API_HOST: 0.0.0.0
+      API_PORT: 3000
+      API_PREFIX: ${API_PREFIX:-/api}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-social_contracts}:${POSTGRES_PASSWORD:-social_contracts}@postgres:5432/${POSTGRES_DB:-social_contracts}
+      DATABASE_SSL: 'false'
+      # nginx proxies /api on the same origin, so no cross-origin request is
+      # made in this setup. Kept explicit for direct calls to port 3000.
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080}
+      # One hop, the nginx container in front of this one. Without it every
+      # request looks like it came from nginx, and the per-IP limiter becomes
+      # one shared bucket for the whole internet. Raise it only if something
+      # else is added in front, and never to `true`.
+      TRUST_PROXY: ${TRUST_PROXY:-1}
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?set JWT_ACCESS_SECRET in .env}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?set JWT_REFRESH_SECRET in .env}
+      # nginx serves the web app on this origin, and the API builds emailed
+      # links from it. It cannot be read off a request: a link someone is asked
+      # to click must not come from an attacker-supplied Host header.
+      WEB_APP_URL: ${WEB_APP_URL:-http://localhost:8080}
+      EMAIL_VERIFICATION_TTL: ${EMAIL_VERIFICATION_TTL:-24h}
+      # No Mailpit here: this stack runs with NODE_ENV=production, so leaving
+      # SMTP_HOST unset makes the API refuse to send rather than quietly drop
+      # mail. Point it at a real relay to turn sending on.
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      SMTP_REJECT_UNAUTHORIZED: ${SMTP_REJECT_UNAUTHORIZED:-true}
+      MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-no-reply@social-contract.ai}
+      MAIL_FROM_NAME: ${MAIL_FROM_NAME:-Social Contract}
+      # Where citizen feedback is forwarded. Empty keeps the feedback in the
+      # database and logs a warning per submission instead of mailing it.
+      CITIZEN_FEEDBACK_EMAIL: ${CITIZEN_FEEDBACK_EMAIL:-}
+      # The same, for contact form enquiries.
+      CONTACT_ENQUIRY_EMAIL: ${CONTACT_ENQUIRY_EMAIL:-}
+      # reCAPTCHA v2 for the contact and feedback forms. Both or neither.
+      # Unset, this production-mode stack refuses those two forms rather than
+      # accept them unchecked; Google's test keys from .env.example are fine
+      # for running it locally.
+      RECAPTCHA_SITE_KEY: ${RECAPTCHA_SITE_KEY:-}
+      RECAPTCHA_SECRET_KEY: ${RECAPTCHA_SECRET_KEY:-}
+      # Object storage. On AWS this is a real bucket and an instance or task
+      # role, so S3_BUCKET and S3_REGION are the only two that need setting
+      # and the credentials below stay empty.
+      #
+      # There is no MinIO in this stack, and `localhost` inside the api
+      # container is the container itself: to point at the development MinIO
+      # from here, set S3_ENDPOINT to http://host.docker.internal:9000. Leave
+      # S3_BUCKET unset and the API serves everything except files, and fails
+      # loudly on the routes that need them rather than pretending.
+      S3_BUCKET: ${S3_BUCKET:-}
+      S3_REGION: ${S3_REGION:-us-east-1}
+      S3_ENDPOINT: ${S3_ENDPOINT:-}
+      S3_FORCE_PATH_STYLE: ${S3_FORCE_PATH_STYLE:-}
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-}
+      S3_PUBLIC_BASE_URL: ${S3_PUBLIC_BASE_URL:-}
+      S3_SIGNED_URL_TTL: ${S3_SIGNED_URL_TTL:-900}
+      S3_KEY_PREFIX: ${S3_KEY_PREFIX:-}
+      RUN_MIGRATIONS: 'true'
+    ports:
+      - '${API_HOST_PORT:-3000}:3000'
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - '${WEB_PORT:-8080}:80'
+
+volumes:
+  postgres-data:

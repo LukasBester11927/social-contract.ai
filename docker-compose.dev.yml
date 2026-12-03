@@ -1,0 +1,116 @@
+# The backing services for local development, where web and api run on the
+# host: Postgres, Mailpit to catch anything the app tries to email, and MinIO
+# to hold the files that live in S3 in production.
+#   npm run db:up
+#   npm run db:migrate
+#   npm start
+
+name: social-contracts-dev
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-social_contracts}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-social_contracts}
+      POSTGRES_DB: ${POSTGRES_DB:-social_contracts}
+      POSTGRES_INITDB_ARGS: '--locale-provider=icu --icu-locale=en-ZA --encoding=UTF8'
+    ports:
+      - '${POSTGRES_PORT:-5432}:5432'
+    volumes:
+      - postgres-dev-data:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        [
+          'CMD-SHELL',
+          'pg_isready -U ${POSTGRES_USER:-social_contracts} -d ${POSTGRES_DB:-social_contracts}',
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Every message the API sends in development lands here instead of a real
+  # inbox, so the verification and password-reset flows can be walked end to
+  # end without a provider account and without any chance of mailing a real
+  # address from a developer's machine.
+  #
+  # Read them at http://localhost:8025. Nothing is persisted: a `down` throws
+  # the mailbox away, which is what you want from a test inbox.
+  mailpit:
+    image: axllent/mailpit:v1.31
+    restart: unless-stopped
+    environment:
+      # Accept anything. The SMTP credentials in .env exist so the code path
+      # that authenticates is the same one production uses; Mailpit does not
+      # check them.
+      MP_SMTP_AUTH_ACCEPT_ANY: 'true'
+      MP_SMTP_AUTH_ALLOW_INSECURE: 'true'
+      MP_MAX_MESSAGES: '500'
+    ports:
+      # 1025 is SMTP, 8025 is the web interface.
+      - '${SMTP_PORT:-1025}:1025'
+      - '${MAILPIT_UI_PORT:-8025}:8025'
+    healthcheck:
+      test: ['CMD', '/mailpit', 'readyz']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # S3 for development. MinIO speaks the same protocol, which is the whole
+  # reason it is here rather than a folder on disk: uploads, presigning, path
+  # style addressing and the credential chain all run locally exactly as they
+  # will against AWS, so none of that code meets its first real request in
+  # production.
+  #
+  # Console at http://localhost:9001, with the credentials below. The bucket
+  # itself is on 9000, which is what S3_ENDPOINT points at.
+  minio:
+    image: quay.io/minio/minio:RELEASE.2025-09-07T16-13-09Z
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${S3_ACCESS_KEY_ID:-social_contracts}
+      MINIO_ROOT_PASSWORD: ${S3_SECRET_ACCESS_KEY:-social_contracts_secret}
+    ports:
+      - '${MINIO_PORT:-9000}:9000'
+      - '${MINIO_CONSOLE_PORT:-9001}:9001'
+    volumes:
+      - minio-dev-data:/data
+    healthcheck:
+      test: ['CMD', 'mc', 'ready', 'local']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Creates the bucket and opens the public prefix, then exits. Runs on every
+  # `up` and does nothing the second time: `mb --ignore-existing` and an
+  # anonymous policy that is already set are both no-ops.
+  #
+  # `public/` is readable without a signature, which is what a bucket policy
+  # (or a CloudFront origin access control) does in AWS. Everything else in
+  # the bucket stays unreadable without one, so a report that is filed
+  # privately cannot be fetched by guessing its key.
+  minio-init:
+    image: quay.io/minio/mc:RELEASE.2025-08-13T08-35-41Z
+    depends_on:
+      minio:
+        condition: service_healthy
+    environment:
+      S3_BUCKET: ${S3_BUCKET:-social-contracts-dev}
+      MINIO_ROOT_USER: ${S3_ACCESS_KEY_ID:-social_contracts}
+      MINIO_ROOT_PASSWORD: ${S3_SECRET_ACCESS_KEY:-social_contracts_secret}
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        set -e
+        mc alias set local http://minio:9000 "$$MINIO_ROOT_USER" "$$MINIO_ROOT_PASSWORD"
+        mc mb --ignore-existing "local/$$S3_BUCKET"
+        mc version enable "local/$$S3_BUCKET"
+        mc anonymous set download "local/$$S3_BUCKET/public"
+        echo "Bucket $$S3_BUCKET is ready"
+
+volumes:
+  postgres-dev-data:
+  minio-dev-data:
