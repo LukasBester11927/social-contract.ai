@@ -1,0 +1,205 @@
+// Shared by every dialog under `features/admin`: they are the same form in a
+// Material dialog and a second copy of this would only drift. The two long
+// ones, the publication form and the municipality form, also share the
+// side-by-side row at the foot of this file.
+
+.dialog__title {
+  margin: 0 0 0.75rem;
+  color: var(--sc-ink);
+  font: var(--mat-sys-headline-small);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.dialog__body {
+  margin: 0 0 0.75rem;
+  color: var(--sc-body);
+  font: var(--mat-sys-body-medium);
+  line-height: 1.6;
+}
+
+.dialog__body--muted {
+  color: var(--sc-subtle);
+}
+
+// The address and display name on the edit dialog. A definition list because
+// that is what they are: the labels are not form labels, nothing here is
+// editable.
+.dialog__facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.25rem 1rem;
+  margin: 0 0 1.25rem;
+  padding: 0.875rem 1rem;
+  border-radius: var(--sc-radius-sm);
+  background: var(--sc-surface-muted);
+  font: var(--mat-sys-body-medium);
+
+  dt {
+    color: var(--sc-subtle);
+  }
+
+  dd {
+    margin: 0;
+    color: var(--sc-ink);
+    overflow-wrap: anywhere;
+  }
+}
+
+.dialog__note {
+  display: flex;
+  gap: 0.625rem;
+  margin: 0 0 1.25rem;
+  padding: 0.75rem 0.875rem;
+  border-radius: var(--sc-radius-sm);
+  background: var(--sc-tint-amber, var(--sc-surface-muted));
+  color: var(--sc-body);
+  font: var(--mat-sys-body-small);
+  line-height: 1.5;
+
+  .mat-icon {
+    width: 1.125rem;
+    height: 1.125rem;
+    flex: none;
+    font-size: 1.125rem;
+  }
+}
+
+.dialog__form {
+  display: grid;
+  gap: 1.25rem;
+}
+
+// ---------------------------------------------------------------------------
+// Two fields to a line
+// ---------------------------------------------------------------------------
+
+// Both long forms put two fields on a line where there is room, stacking when
+// there is not: one column would push the save button well below the fold.
+//
+// The row owns three tracks, for the label, the control and whatever message
+// sits under it, and each field takes those tracks as a `subgrid` instead of
+// laying out rows of its own. That is the whole fix. Left to themselves, two
+// fields side by side only lined up while they happened to be the same shape:
+// a label that wrapped in one column, a hint under one field and not the
+// other, or an error appearing as somebody typed all moved one input relative
+// to its neighbour, and an error arriving moved the rest of the form with it.
+// Sharing the tracks means the label row is as tall as the taller label in
+// the pair and the control row starts at one height, whatever either field
+// has to say underneath.
+.form__row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  grid-template-rows: auto auto auto;
+  // No row gap on purpose. A grid gap lands between the control and the
+  // message track whether or not anything is in it, so a row of plain fields
+  // would carry half a line of dead space under it. The spacing is margins
+  // instead, which only exist where the element does.
+  gap: 0 1.25rem;
+
+  > .sc-field {
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+  }
+
+  // What `.sc-field`'s own `gap` would have given. A subgridded axis takes
+  // its gaps from the parent and ignores the child's, so the field's 0.5rem
+  // has to be restated here to survive.
+  > .sc-field > .sc-label {
+    margin-bottom: 0.5rem;
+  }
+
+  > .sc-field > .sc-error,
+  > .sc-field > .field__hint {
+    margin-top: 0.5rem;
+  }
+}
+
+// The note under a field: what a value is for, or that it cannot be changed.
+//
+// No margin of its own. Every container that holds one spaces its children
+// with a gap, as `.sc-field` does, and the one that cannot is the row above,
+// which puts the 0.5rem back by hand.
+.field__hint {
+  margin: 0;
+  color: var(--sc-subtle);
+  font: var(--mat-sys-body-small);
+  line-height: 1.5;
+
+  code {
+    padding: 0.0625rem 0.25rem;
+    border-radius: var(--sc-radius-xs, 0.25rem);
+    background: var(--sc-surface-muted);
+    font-size: 0.9em;
+  }
+}
+
+// A value shown where a field would be, for something that is set once and
+// cannot be edited afterwards.
+//
+// Given the input's box down to the border, so that it fills the control row
+// rather than sitting short in it and dragging the field beside it out of
+// line. Transparent rather than the input's fill, and with a plain hairline,
+// so it still reads as something there is no point clicking.
+.field__fixed {
+  display: flex;
+  align-items: center;
+  min-height: 3.375rem;
+  margin: 0;
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--sc-line);
+  border-radius: var(--sc-radius-sm);
+  color: var(--sc-ink);
+  font: var(--mat-sys-body-large);
+  line-height: 1.5rem;
+  overflow-wrap: anywhere;
+}
+
+// The browser's own arrow is suppressed so the chevron below can sit where
+// the design puts it. Without this the field draws two.
+.form__select {
+  position: relative;
+
+  select {
+    appearance: none;
+    padding-inline-end: 3rem;
+    cursor: pointer;
+  }
+}
+
+.form__chevron {
+  position: absolute;
+  inset-inline-end: 1rem;
+  top: 50%;
+  width: 1.25rem;
+  height: 1.25rem;
+  color: var(--sc-ink);
+  font-size: 1.25rem;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.dialog__suspend small {
+  display: block;
+  margin-top: 0.25rem;
+  color: var(--sc-subtle);
+  font: var(--mat-sys-body-small);
+  line-height: 1.5;
+}
+
+.dialog__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+@media (max-width: 30rem) {
+  .dialog__actions {
+    flex-direction: column-reverse;
+
+    .sc-btn {
+      width: 100%;
+    }
+  }
+}

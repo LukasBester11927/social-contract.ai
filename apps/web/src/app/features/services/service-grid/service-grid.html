@@ -1,0 +1,11 @@
+<div class="sc-container grid" role="list" aria-label="Our services">
+  @for (service of services; track service.title) {
+    <article class="card" role="listitem">
+      <span class="card__icon" aria-hidden="true">
+        <mat-icon>{{ service.icon }}</mat-icon>
+      </span>
+      <h2 class="card__title">{{ service.title }}</h2>
+      <p class="card__body"><sc-brand-text [text]="service.body" /></p>
+    </article>
+  }
+</div>

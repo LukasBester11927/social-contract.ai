@@ -1,0 +1,24 @@
+meta {
+  name: Get user
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/admin/users/{{userId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  one account, in the same shape the list returns. userId is
+  a uuid out of List users.
+}

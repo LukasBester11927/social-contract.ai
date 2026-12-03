@@ -1,0 +1,54 @@
+meta {
+  name: Download
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/publications/{{publicationSlug}}/download
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  a link, not the bytes. the API checks the account and the
+  entitlement, then signs a URL for that one object which
+  expires in S3_SIGNED_URL_TTL seconds and answers
+  { url, filename, expiresAt }.
+
+  JSON rather than a 302: the access token is attached by an
+  interceptor, so a redirect followed by a plain navigation
+  would arrive with no Authorization header at all.
+
+  the same rule the list advertises through canDownload, kept
+  in one function so the badge on the card and the answer at
+  the door cannot disagree:
+
+    - signing in is the floor, whatever the document costs.
+      the library page is public so that it can advertise the
+      reports, not so that it can serve them. 401 anonymous,
+      403 EMAIL_NOT_VERIFIED on an unconfirmed address.
+    - a free document goes to anybody signed in.
+    - requiresPurchase needs a live entitlement: 403 without
+      one, and revoked or expired does not count.
+
+  addressed by slug, which is what the library card already
+  carries.
+
+  only published documents. a draft is not "not yet
+  purchasable", it is something nobody has agreed to release,
+  so this is a 404 even for an admin. an editor checks one
+  through the file.url on Admin > Get publication.
+
+  increments download_count, counted when the link is handed
+  out: the fetch goes straight to the bucket and this process
+  never hears about it.
+}

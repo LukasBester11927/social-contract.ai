@@ -1,0 +1,155 @@
+@use '@angular/material' as mat;
+
+// The theme: the Material system palette and every brand token, in one file.
+//
+// Anything that wants a colour, a radius, a shadow or the page measure reads a
+// custom property from here. No component stylesheet mixes its own colour: a
+// hex or an `rgb()` outside this file is a bug, because it is the one thing a
+// rebrand cannot find.
+
+html {
+  // Light only, deliberately.
+  //
+  // `mat.theme` emits every system token as `light-dark(light, dark)`, so this
+  // one declaration is what pins them to their light values. There is no theme
+  // toggle in the UI and the design is a light design, so honouring the
+  // operating system's dark preference would show visitors a dark theme nobody
+  // has drawn. Add `dark` back here, and a dark value for each token below,
+  // on the day a toggle exists.
+  color-scheme: light;
+
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$azure-palette,
+        tertiary: mat.$cyan-palette,
+      ),
+      // Google Sans, with a system sans behind it for the moment before the
+      // font arrives (`display=swap` in index.html). A bare family name here
+      // would fall back to the browser default, which is a serif.
+      typography: (
+          plain-family: (
+            'Google Sans',
+            system-ui,
+            sans-serif,
+          ),
+          brand-family: (
+            'Google Sans',
+            system-ui,
+            sans-serif,
+          ),
+        ),
+      density: 0,
+    )
+  );
+}
+
+:root {
+  // Blues, lightest to darkest. `--sc-blue-600` is the brand blue: filled
+  // buttons, links, the metrics eyebrow.
+  --sc-blue-050: #eef2fe;
+  --sc-blue-100: #dde6fd;
+  --sc-blue-200: #c2d2fb;
+  --sc-blue-300: #9cb6f8;
+  --sc-blue-400: #6e94f3;
+  --sc-blue-500: #3f6dec;
+  --sc-blue-600: #1f4fe0;
+  --sc-blue-700: #1a41bd;
+  --sc-blue-800: #16359a;
+  --sc-blue-900: #0f2468;
+
+  // Surfaces. `canvas` is the page ground, `surface` the cards sitting on it,
+  // `surface-muted` the grey panels such as the "Have questions?" strip.
+  --sc-canvas: #f1f3f9;
+  --sc-surface: #ffffff;
+  --sc-surface-muted: #f2f4f8;
+  --sc-line: #e4e8f0;
+
+  // Text. `ink` is headings, `body` is prose, `subtle` is captions and
+  // eyebrows, `on-accent` is text on a brand-blue fill.
+  --sc-ink: #0e172a;
+  --sc-body: #4a5568;
+  --sc-subtle: #6b7488;
+  --sc-on-accent: #ffffff;
+
+  // The footer is its own colour world: a blue call-to-action band above a
+  // darker navy plate. The `on-band` tokens are for controls drawn on top of
+  // it, where the usual surface and line colours would vanish.
+  --sc-band: #1e3fc0;
+  --sc-footer-top: #1b39b0;
+  --sc-footer-bottom: #0d2178;
+  --sc-footer-ink: #ffffff;
+  --sc-footer-muted: #bac7f2;
+  --sc-on-band-fill: rgb(255 255 255 / 18%);
+  --sc-on-band-fill-hover: rgb(255 255 255 / 28%);
+  --sc-on-band-line: rgb(255 255 255 / 30%);
+  --sc-on-band-divider: rgb(255 255 255 / 14%);
+  // An inset on a blue fill, such as the hero badge's label capsule.
+  --sc-inset-on-accent: rgb(0 0 0 / 16%);
+
+  // The deep blue plate: the services page's "Get data you can trust" band and
+  // the panel beside its vision copy. Its own pair rather than the footer's,
+  // because the plate is a gradient and the footer is two flat bands, and
+  // sharing the tokens would tie a services redesign to the footer's colour.
+  --sc-plate-from: #1b3ec4;
+  --sc-plate-to: #0d2178;
+
+  // Form and status feedback.
+  --sc-danger: #dc2626;
+  // The hover of a filled danger button. Darker rather than lighter, so the
+  // control still reads as the same button under the cursor.
+  --sc-danger-strong: #b91c1c;
+  --sc-success: #15803d;
+
+  // Score bands, keyed by the `colour_token` values `score_band` stores. The
+  // database names a colour rather than storing a hex so the same band can be
+  // drawn differently in a chart, a badge and a PDF; this is the web mapping.
+  --sc-band-green-700: #15803d;
+  --sc-band-green-500: #16a34a;
+  --sc-band-amber-500: #d97706;
+  --sc-band-red-500: #dc2626;
+
+  // Tints of the band colours, for the small filled marks that carry a colour
+  // but no weight: the up and down chips in a table row, for instance. Pale
+  // enough that dark text on them still clears AA.
+  --sc-tint-green: #dcfce7;
+  --sc-tint-red: #fee2e2;
+
+  // Chart series, one per entity a chart draws a line or a bar for. Their own
+  // tokens rather than the band colours above, which say "at risk" and
+  // "strong" everywhere else on this dashboard: a provincial average drawn in
+  // amber reads as a verdict on the province. Their own rather than three
+  // steps of the ramp below, too, because that ramp is a magnitude scale and
+  // three neighbouring steps of one hue give three lines nobody can tell
+  // apart. Blue, amber and grey survive deuteranopia and protanopia with room
+  // to spare, so the legend is not the only way to know which line is which.
+  --sc-series-1: #1f4fe0;
+  --sc-series-2: #d97706;
+  --sc-series-3: #6b7488;
+
+  // Chart ramp: ten steps of the brand blue, lightest to darkest, for the SCI
+  // ring and anything else that needs a sequential scale. Generated from one
+  // hue so a segment never clashes with the brand blue next to it.
+  --sc-ramp-1: #cad6f7;
+  --sc-ramp-2: #aabdf2;
+  --sc-ramp-3: #8ba5ee;
+  --sc-ramp-4: #6b8de9;
+  --sc-ramp-5: #4c74e4;
+  --sc-ramp-6: #2c5ce0;
+  --sc-ramp-7: #1e4cc9;
+  --sc-ramp-8: #1940aa;
+  --sc-ramp-9: #15348a;
+  --sc-ramp-10: #10286b;
+
+  // Shape and depth, so a radius or a shadow is only decided once.
+  --sc-radius-sm: 0.75rem;
+  --sc-radius-md: 1.25rem;
+  --sc-radius-lg: 1.75rem;
+  --sc-radius-pill: 999px;
+  --sc-shadow-card: 0 1px 2px rgb(14 23 42 / 4%), 0 18px 40px rgb(14 23 42 / 6%);
+  --sc-shadow-raised: 0 2px 4px rgb(14 23 42 / 6%), 0 24px 56px rgb(14 23 42 / 10%);
+
+  // The marketing pages run wider than the app shell.
+  --sc-page-max: 75rem;
+  --sc-gutter: 1.5rem;
+}

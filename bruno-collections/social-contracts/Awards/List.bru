@@ -1,0 +1,25 @@
+meta {
+  name: List
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/awards
+  body: none
+  auth: none
+}
+
+params:query {
+  ~year: 2024/25
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  every award category, each with its winners for the period.
+  categories with no winners yet come back with an empty list
+  so the page keeps its shape.
+}

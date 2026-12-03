@@ -1,0 +1,272 @@
+<main class="content">
+  <header class="page-header">
+    <div class="page-header__text">
+      <h1 class="page-header__title">Municipality Management</h1>
+      <p class="page-header__lead">
+        Every municipality in the register, the unpublished ones included, and the
+        metric data behind each dashboard.
+      </p>
+    </div>
+
+    <button type="button" class="sc-btn sc-btn--primary" (click)="create()">
+      <mat-icon aria-hidden="true">add_location_alt</mat-icon>
+      <span>New municipality</span>
+    </button>
+  </header>
+
+  <div class="filters">
+    <div class="filters__search">
+      <mat-icon class="filters__search-icon" aria-hidden="true">search</mat-icon>
+      <label class="sc-visually-hidden" for="municipality-search"
+        >Search municipalities</label
+      >
+      <input
+        id="municipality-search"
+        class="sc-input filters__search-input"
+        type="search"
+        placeholder="Search by name or demarcation code"
+        [value]="searchDraft()"
+        (input)="searchDraft.set($any($event.target).value)"
+      />
+    </div>
+
+    <div class="filters__select">
+      <label class="sc-visually-hidden" for="municipality-province"
+        >Filter by province</label
+      >
+      <select
+        id="municipality-province"
+        class="sc-input"
+        [value]="filter().province ?? ''"
+        (change)="selectProvince($any($event.target).value)"
+      >
+        <option value="">All provinces</option>
+        @for (item of provinces(); track item.code) {
+          <option [value]="item.abbreviation">{{ item.name }}</option>
+        }
+      </select>
+      <mat-icon class="filters__chevron" aria-hidden="true">expand_more</mat-icon>
+    </div>
+
+    <div class="filters__select">
+      <label class="sc-visually-hidden" for="municipality-type">Filter by type</label>
+      <select
+        id="municipality-type"
+        class="sc-input"
+        [value]="filter().type ?? ''"
+        (change)="selectType($any($event.target).value)"
+      >
+        <option value="">All types</option>
+        @for (item of types(); track item.code) {
+          <option [value]="item.code">{{ item.name }}</option>
+        }
+      </select>
+      <mat-icon class="filters__chevron" aria-hidden="true">expand_more</mat-icon>
+    </div>
+
+    <div class="filters__select">
+      <label class="sc-visually-hidden" for="municipality-status"
+        >Filter by status</label
+      >
+      <select
+        id="municipality-status"
+        class="sc-input"
+        [value]="filter().status ?? ''"
+        (change)="selectStatus($any($event.target).value)"
+      >
+        <option value="">Published and drafts</option>
+        <option value="published">Published only</option>
+        <option value="draft">Drafts only</option>
+      </select>
+      <mat-icon class="filters__chevron" aria-hidden="true">expand_more</mat-icon>
+    </div>
+  </div>
+
+  @if (importReport(); as verdict) {
+    <!-- The verdict from a spreadsheet that came with a new municipality.
+         The dialog has closed by then: the municipality was created, which
+         is what the form was for, and this is a separate answer. -->
+    <div class="report-panel">
+      <sc-import-report [report]="verdict" />
+      <button type="button" class="report-panel__dismiss" (click)="dismissReport()">
+        Dismiss
+      </button>
+    </div>
+  }
+
+  @if (actionError()) {
+    <p class="sc-error" role="alert">{{ actionError() }}</p>
+  }
+
+  @if (errorMessage(); as message) {
+    <p class="sc-error" role="alert">{{ message }}</p>
+  } @else if (isLoading() && items().length === 0) {
+    <p class="table-note" role="status">Loading the register...</p>
+  } @else if (items().length === 0) {
+    <p class="table-note" role="status">No municipalities match these filters.</p>
+  } @else {
+    <div class="table-wrap">
+      <table class="table">
+        <caption class="sc-visually-hidden">
+          Municipalities, by name
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col" class="table__actions--lead">
+              <span class="sc-visually-hidden">Actions</span>
+            </th>
+            <th scope="col">Municipality</th>
+            <th scope="col">Province</th>
+            <th scope="col">Type</th>
+            <th scope="col" class="table__number">Readings</th>
+            <th scope="col">Status</th>
+            <th scope="col" class="table__actions--end">
+              <span class="sc-visually-hidden">Actions</span>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of items(); track item.id) {
+            <tr [class.table__row--draft]="!item.isPublished">
+              <td class="table__actions table__actions--lead">
+                <ng-container
+                  [ngTemplateOutlet]="rowActions"
+                  [ngTemplateOutletContext]="{ $implicit: item }"
+                />
+              </td>
+
+              <th scope="row" class="table__place">
+                <span class="table__name">{{ item.name }}</span>
+                <span class="table__meta">
+                  {{ item.demarcationCode }}
+                  @if (item.seatTown) {
+                    <span class="table__dot" aria-hidden="true">&middot;</span>
+                    {{ item.seatTown }}
+                  }
+                  @if (item.district) {
+                    <span class="table__dot" aria-hidden="true">&middot;</span>
+                    {{ item.district.name }}
+                  }
+                  @if (item.indexScopeSlug === null) {
+                    <!-- No scope means nothing can ever be recorded against
+                         it. Only reachable for a row written outside this
+                         screen, but it is the state that makes an upload
+                         fail, so it is worth saying. -->
+                    <mat-icon
+                      class="table__warn"
+                      matTooltip="No index scope, so this municipality cannot carry data"
+                      >warning_amber</mat-icon
+                    >
+                  }
+                </span>
+              </th>
+
+              <td>{{ item.province.abbreviation }}</td>
+
+              <td>
+                <span class="pill pill--type">{{ item.type.shortLabel }}</span>
+              </td>
+
+              <td class="table__number">
+                {{ item.metricValueCount }}
+                @if (item.scoreCount > 0) {
+                  <span class="table__scores">{{ item.scoreCount }} scored</span>
+                }
+              </td>
+
+              <td>
+                <span
+                  class="pill"
+                  [class]="
+                    'pill ' + (item.isPublished ? 'pill--published' : 'pill--draft')
+                  "
+                >
+                  {{ item.isPublished ? 'Published' : 'Draft' }}
+                </span>
+              </td>
+
+              <td class="table__actions table__actions--end">
+                <ng-container
+                  [ngTemplateOutlet]="rowActions"
+                  [ngTemplateOutletContext]="{ $implicit: item }"
+                />
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    @if (meta(); as page) {
+      <p class="table-note table-note--count">
+        {{ page.totalItems }}
+        {{ page.totalItems === 1 ? 'municipality' : 'municipalities' }}
+      </p>
+
+      @if (showsPager()) {
+        <sc-pager
+          [page]="page.page"
+          [totalPages]="page.totalPages"
+          (pageChange)="goToPage($event)"
+        />
+      }
+    }
+  }
+</main>
+
+<!-- The row's buttons, written once and drawn in two cells: last in the row
+     at full width, first on a phone, where the last column is a scroll away
+     and an admin had to swipe across every column to reach them. Only one
+     of the two cells is ever displayed, so each button is announced once. -->
+<ng-template #rowActions let-item>
+  <button
+    type="button"
+    class="table__action"
+    matTooltip="Upload metric data"
+    [disabled]="pendingId() === item.id"
+    (click)="importData(item)"
+  >
+    <mat-icon aria-hidden="true">upload_file</mat-icon>
+    <span class="sc-visually-hidden"> Upload metric data for {{ item.name }} </span>
+  </button>
+
+  <button
+    type="button"
+    class="table__action"
+    matTooltip="Edit"
+    [disabled]="pendingId() === item.id"
+    (click)="edit(item)"
+  >
+    <mat-icon aria-hidden="true">edit</mat-icon>
+    <span class="sc-visually-hidden">Edit {{ item.name }}</span>
+  </button>
+
+  <button
+    type="button"
+    class="table__action"
+    [class.table__action--publish]="!item.isPublished"
+    [matTooltip]="
+      item.isPublished ? 'Take off the public register' : 'Show on the public register'
+    "
+    [disabled]="pendingId() === item.id"
+    (click)="togglePublished(item)"
+  >
+    <mat-icon aria-hidden="true">
+      {{ item.isPublished ? 'visibility_off' : 'publish' }}
+    </mat-icon>
+    <span class="sc-visually-hidden">
+      {{ item.isPublished ? 'Unpublish' : 'Publish' }} {{ item.name }}
+    </span>
+  </button>
+
+  <button
+    type="button"
+    class="table__action table__action--danger"
+    matTooltip="Delete"
+    [disabled]="pendingId() === item.id"
+    (click)="remove(item)"
+  >
+    <mat-icon aria-hidden="true">delete_outline</mat-icon>
+    <span class="sc-visually-hidden">Delete {{ item.name }}</span>
+  </button>
+</ng-template>

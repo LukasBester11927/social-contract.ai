@@ -1,0 +1,55 @@
+<div class="shell" [class.shell--drawer]="drawer()">
+  <sc-dashboard-sidebar
+    [(collapsed)]="sidebarCollapsed"
+    [drawer]="drawer()"
+    [open]="navOpen()"
+    (closeRequested)="closeNav(true)"
+    [municipalDashboards]="municipalDashboards()"
+    [provincialDashboards]="provincialDashboards()"
+  />
+
+  @if (drawer()) {
+    <div
+      class="backdrop"
+      [class.backdrop--visible]="navOpen()"
+      aria-hidden="true"
+      (click)="closeNav(true)"
+    ></div>
+  }
+
+  <div class="main">
+    @if (drawer()) {
+      <header class="topbar">
+        <button
+          #menuButton
+          type="button"
+          class="topbar__menu"
+          aria-label="Open navigation"
+          aria-controls="dashboard-nav"
+          [attr.aria-expanded]="navOpen()"
+          (click)="openNav()"
+        >
+          <mat-icon aria-hidden="true">menu</mat-icon>
+        </button>
+
+        <a
+          class="topbar__brand"
+          routerLink="/dashboard"
+          aria-label="social-contract.ai home"
+        >
+          <img
+            class="topbar__logo"
+            src="brand/social-contract-ai-logo-clean-white.svg"
+            alt=""
+          />
+        </a>
+      </header>
+    }
+
+    <main id="main-content" class="content" tabindex="-1">
+      <router-outlet />
+    </main>
+
+    <sc-dashboard-footer />
+  </div>
+</div>

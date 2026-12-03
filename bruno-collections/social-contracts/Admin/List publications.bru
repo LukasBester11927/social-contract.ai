@@ -1,0 +1,45 @@
+meta {
+  name: List publications
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/admin/publications
+  body: none
+  auth: bearer
+}
+
+params:query {
+  ~status: draft,published
+  ~type: report,brief
+  ~category: audit_outcomes
+  ~scope: cpt
+  ~search: audit
+  ~page: 1
+  ~pageSize: 25
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  the report library as its editors see it. admin only, with
+  a confirmed address.
+
+  not the same endpoint as Publications > List. that one is
+  public, serves only published rows, and withholds fileKey
+  behind an entitlement. this one serves drafts and archived
+  rows and gates nothing, because everything that can reach it
+  is already staff.
+
+  filters: search (title, abstract or slug), status and type
+  (both comma separated), category and scope. newest created
+  first, not newest published: a draft has no publication date
+  and would sort to the bottom of the list it exists for.
+}

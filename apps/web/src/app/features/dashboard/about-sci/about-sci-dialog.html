@@ -1,0 +1,110 @@
+<button type="button" class="dialog__close" aria-label="Close" (click)="close()">
+  <mat-icon aria-hidden="true">close</mat-icon>
+</button>
+
+<div class="banner">
+  @switch (currentStep()) {
+    @case (0) {
+      <sc-score-ring
+        class="banner__ring"
+        [score]="86"
+        [size]="7"
+        colour="var(--sc-blue-300)"
+        [onDark]="true"
+      />
+    }
+    @case (1) {
+      <div class="metrics">
+        <ul class="metrics__col">
+          @for (item of leftPillars(); track item.code) {
+            <li class="metrics__item">
+              <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
+              <span>{{ item.label }}</span>
+              @if (item.description; as description) {
+                <sc-info-tip [text]="description" [subject]="item.name" />
+              }
+            </li>
+          }
+        </ul>
+
+        <sc-score-ring
+          class="metrics__ring"
+          [score]="100"
+          [size]="5"
+          colour="var(--sc-blue-300)"
+          [onDark]="true"
+        />
+
+        <ul class="metrics__col metrics__col--right">
+          @for (item of rightPillars(); track item.code) {
+            <li class="metrics__item">
+              <span>{{ item.label }}</span>
+              @if (item.description; as description) {
+                <sc-info-tip [text]="description" [subject]="item.name" />
+              }
+              <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
+            </li>
+          }
+        </ul>
+      </div>
+    }
+    @case (2) {
+      <ul class="categories">
+        @for (band of bands(); track band.code) {
+          <li class="categories__row">
+            <span class="categories__pill" [style.background]="band.colour">{{
+              band.name
+            }}</span>
+            <span class="categories__range">{{ band.range }}</span>
+            <mat-icon
+              aria-hidden="true"
+              class="categories__icon"
+              [style.color]="band.colour"
+              >{{ band.icon }}</mat-icon
+            >
+          </li>
+        }
+      </ul>
+    }
+    @case (3) {
+      <div class="trend">
+        <p class="trend__title">SCI score against the average, period by period</p>
+        <svg class="trend__chart" viewBox="0 0 320 90" aria-hidden="true">
+          <path
+            class="trend__line trend__line--average"
+            d="M0,65 C40,58 80,68 120,60 S200,50 240,54 S300,46 320,42"
+          />
+          <path
+            class="trend__line trend__line--score"
+            d="M0,58 C40,40 80,52 120,36 S200,44 240,28 S300,36 320,24"
+          />
+        </svg>
+        <div class="trend__axis">
+          @for (
+            month of ['Jan', 'Mar', 'May', 'Jul', 'Sep', 'Nov', 'Dec'];
+            track month
+          ) {
+            <span>{{ month }}</span>
+          }
+        </div>
+      </div>
+    }
+  }
+</div>
+
+<div aria-live="polite">
+  <h2 class="dialog__title" id="about-sci-title">{{ step().title }}</h2>
+  <p class="dialog__body">{{ step().body }}</p>
+</div>
+
+<div class="dialog__footer">
+  <ul class="dots" aria-hidden="true">
+    @for (s of steps(); track $index) {
+      <li class="dots__dot" [class.dots__dot--active]="$index === currentStep()"></li>
+    }
+  </ul>
+
+  <button type="button" class="sc-btn sc-btn--primary" (click)="next()">
+    {{ isLastStep() ? 'Close' : 'Next' }}
+  </button>
+</div>

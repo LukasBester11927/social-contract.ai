@@ -1,0 +1,43 @@
+:host {
+  display: block;
+  padding: 1.25rem;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: var(--mat-sys-corner-medium, 0.75rem);
+  background: var(--mat-sys-surface-container-low);
+}
+
+p {
+  margin: 0;
+}
+
+.stat-tile__label {
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-label-large);
+}
+
+.stat-tile__value {
+  margin-block: 0.25rem;
+  font: var(--mat-sys-headline-medium);
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-tile__delta {
+  font: var(--mat-sys-label-medium);
+  font-variant-numeric: tabular-nums;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+// Colour alone never carries the meaning: the sign is always in the text.
+.stat-tile__delta--favourable {
+  color: var(--mat-sys-primary);
+}
+
+.stat-tile__delta--unfavourable {
+  color: var(--mat-sys-error);
+}
+
+.stat-tile__caption {
+  margin-top: 0.5rem;
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-body-small);
+}

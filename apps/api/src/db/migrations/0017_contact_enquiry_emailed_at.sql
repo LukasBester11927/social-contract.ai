@@ -1,0 +1,1 @@
+ALTER TABLE "contact_enquiry" ADD COLUMN "emailed_at" timestamp with time zone;

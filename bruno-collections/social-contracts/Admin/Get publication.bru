@@ -1,0 +1,26 @@
+meta {
+  name: Get publication
+  type: http
+  seq: 8
+}
+
+get {
+  url: {{baseUrl}}/admin/publications/{{publicationId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  one document, in the same shape the list returns. 404 on an
+  id nothing uses, 422 on a path segment that is not a uuid.
+
+  set publicationId from the id in a Create or List response.
+}

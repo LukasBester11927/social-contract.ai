@@ -1,0 +1,146 @@
+// What the municipality form adds to the shared dialog chrome in
+// `../admin-dialog.scss`, which owns the side-by-side row, the hint and the
+// read-only value. The file picker rules are the publication form's, which is
+// the only other place a dialog takes a file.
+
+.form__summary {
+  min-height: 5rem;
+}
+
+.form__check {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+  color: var(--sc-ink);
+  font: var(--mat-sys-body-medium);
+  cursor: pointer;
+
+  input {
+    margin-top: 0.2rem;
+    flex: none;
+    accent-color: var(--sc-blue-600);
+  }
+
+  small {
+    display: block;
+    margin-top: 0.25rem;
+    color: var(--sc-subtle);
+    font: var(--mat-sys-body-small);
+    line-height: 1.5;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// The spreadsheet, on a create
+// ---------------------------------------------------------------------------
+
+.form__files {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 1rem;
+  border: 1px solid var(--sc-line);
+  border-radius: var(--sc-radius-sm);
+  background: var(--sc-surface-muted);
+
+  // `.sc-input` is drawn for a white dialog: a muted fill inside a
+  // transparent edge. This panel is that same muted fill, so the period field
+  // vanished into it and read as a line of grey placeholder text floating in
+  // the panel. It takes the surface treatment instead, exactly as the filter
+  // row does where it sits on `--sc-canvas`.
+  //
+  // The focus edge is restated rather than inherited: a component style
+  // carries the encapsulation attribute, so the rule above would otherwise
+  // outrank the global `:focus` and the blue edge would never land.
+  .sc-input {
+    border-color: var(--sc-line);
+    background: var(--sc-surface);
+
+    &:hover:not(:focus) {
+      border-color: var(--sc-blue-300);
+    }
+
+    &:focus {
+      border-color: var(--sc-blue-400);
+    }
+  }
+}
+
+.file__label {
+  padding: 0;
+  color: var(--sc-ink);
+  font: var(--mat-sys-label-large);
+  font-weight: 500;
+}
+
+.file {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+// The real input is hidden inside the label, so the whole control is one
+// click target and the browser's own "No file chosen" text, which cannot be
+// styled or translated, never appears.
+.file__button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.875rem;
+  border: 1px solid var(--sc-blue-300);
+  border-radius: var(--sc-radius-pill);
+  background: var(--sc-surface);
+  color: var(--sc-blue-700);
+  font: var(--mat-sys-label-large);
+  font-weight: 500;
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--sc-blue-600);
+    background: var(--sc-blue-050);
+  }
+
+  // Focus lands on the input, which is invisible, so the ring has to be
+  // drawn on the label that stands in for it.
+  &:focus-within {
+    outline: 2px solid var(--sc-blue-600);
+    outline-offset: 2px;
+  }
+
+  .mat-icon {
+    width: 1.125rem;
+    height: 1.125rem;
+    font-size: 1.125rem;
+  }
+
+  input[type='file'] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+.file__name {
+  min-width: 0;
+  color: var(--sc-body);
+  font: var(--mat-sys-body-small);
+  overflow-wrap: anywhere;
+}
+
+.file__remove {
+  grid-column: 1 / -1;
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--sc-danger);
+  font: var(--mat-sys-body-small);
+  text-decoration: underline;
+  cursor: pointer;
+}

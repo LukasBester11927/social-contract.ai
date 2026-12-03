@@ -1,0 +1,104 @@
+// What is particular to the publication library. The page header, filter row
+// and table it sits in are in `../../dashboard/dashboard-screen.scss`.
+
+// An archived document stays legible, just plainly not current.
+.table__row--archived {
+  color: var(--sc-subtle);
+}
+
+.table__doc {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-weight: 400;
+}
+
+// Fixed size whether the art is there or not, so a library of mixed covers
+// keeps one row height and the titles stay on a common left edge. `overflow`
+// is what makes the rounded corner actually clip the image inside.
+.table__cover {
+  width: 2.5rem;
+  height: 3.25rem;
+  flex: none;
+  overflow: hidden;
+  border: 1px solid var(--sc-line);
+  border-radius: var(--sc-radius-xs, 0.25rem);
+  background: var(--sc-surface-muted);
+}
+
+.table__doc-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.table__title {
+  color: var(--sc-ink);
+  font-weight: 500;
+}
+
+// `break-word`, not `anywhere`: see `.table__meta` in
+// `municipality-management.scss` for how the other one squeezes a column.
+.table__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.375rem;
+  color: var(--sc-subtle);
+  font: var(--mat-sys-body-small);
+  overflow-wrap: break-word;
+}
+
+.table__dot {
+  color: var(--sc-line);
+}
+
+.table__lock {
+  width: 0.875rem;
+  height: 0.875rem;
+  font-size: 0.875rem;
+}
+
+.table__number {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+// Not a button: it marks a row whose file went missing, which is a state the
+// record can describe (`file_asset_id` is `ON DELETE SET NULL`) and nothing
+// on this screen can act on.
+.table__action--empty {
+  color: var(--sc-danger);
+  cursor: default;
+  opacity: 0.7;
+}
+
+.pill--type {
+  background: var(--sc-surface-muted);
+  color: var(--sc-body);
+  text-transform: capitalize;
+}
+
+.pill--draft {
+  background: var(--sc-surface-muted);
+  color: var(--sc-subtle);
+}
+
+.pill--published {
+  background: var(--sc-tint-green);
+  color: var(--sc-band-green-700);
+}
+
+.pill--archived {
+  background: var(--sc-tint-amber, var(--sc-surface-muted));
+  color: var(--sc-body);
+}
+
+// Publishing is the one action on a row that makes a document public, so it
+// is tinted rather than left in the same grey as the rest.
+.table__action--publish:hover:not(:disabled) {
+  background: var(--sc-tint-green);
+  color: var(--sc-band-green-700);
+}

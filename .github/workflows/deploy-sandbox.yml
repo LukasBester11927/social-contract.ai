@@ -1,0 +1,65 @@
+name: Deploy sandbox
+
+# Builds and deploys the API and the web app to the shared tier's SANDBOX
+# environment, which is where the team does QA and where the client reviews the
+# handover. https://social-contract.sbx.aws.mnrtesting.co.za
+#
+# Trigger mapping:
+#   push to development        -> sandbox, automatically
+#   workflow_dispatch          -> sandbox, from any ref (git_ref for a rollback)
+#
+# The deploy itself (check, api, web) is deploy.reusable.yml, shared with
+# deploy-production.yml so the two environments are deployed the same way.
+#
+# AWS ACCESS. The sandbox deploy role trusts this repository by ID
+# (platform/terraform.tfvars, github_deploy_repositories), because it was
+# created after GitHub's 15 July 2026 switch to immutable subject claims: its
+# tokens say repo:Monkey-River@107416919/Social-Contracts-Mono@1324915944:...,
+# and the name-only entry it was first registered under refused every deploy
+# with "Not authorized to perform sts:AssumeRoleWithWebIdentity".
+#
+# Set once per repository, see infra/README.md, "CI setup":
+#
+#   AWS_DEPLOY_ROLE_ARN_SANDBOX   repository variable, from the platform output
+#                                 github_deploy_sandbox_role_arn
+#   ARM_RUNNER                    optional; an arm64 runner label if
+#                                 ubuntu-24.04-arm is not available on the plan
+
+on:
+  push:
+    branches: [development]
+  workflow_dispatch:
+    inputs:
+      git_ref:
+        description: 'Commit SHA, tag or branch to build and deploy (blank = this ref). Use to roll back.'
+        required: false
+        default: ''
+
+# One sandbox deploy at a time: two `s3 sync` runs against one bucket can leave a
+# bundle that is half of each build, and a second ECS deployment would race the
+# first one's circuit breaker. Queued rather than cancelled, so the last push
+# always lands.
+concurrency:
+  group: deploy-sandbox
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Sandbox
+    # GRANTED BY THE CALLER. A reusable workflow inherits this job's token
+    # permissions and can only narrow them, so without id-token here the OIDC
+    # request fails inside deploy.reusable.yml, pointing at the wrong file.
+    permissions:
+      contents: read
+      id-token: write
+    uses: ./.github/workflows/deploy.reusable.yml
+    with:
+      environment: sandbox
+      # The OIDC subject ends :environment:sandbox-deploy, which the sandbox
+      # role's repo:<owner@id>/<repo@id>:* condition matches. No reviewers on
+      # it: sandbox deploys are the everyday operation.
+      github_environment: sandbox-deploy
+      git_ref: ${{ inputs.git_ref }}

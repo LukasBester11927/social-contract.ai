@@ -1,0 +1,108 @@
+// Details on the left, the message and the send action on the right, so the
+// textarea can run the full height of the five fields beside it.
+.enquiry {
+  display: grid;
+  gap: 1.5rem 3rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.enquiry__details {
+  display: grid;
+  gap: 1.25rem;
+  align-content: start;
+}
+
+.enquiry__names {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+// The textarea takes whatever height the five fields opposite leave, so the
+// two columns always end level. Guessing a height instead only lines up until
+// a validation message appears under one of those fields.
+.enquiry__message {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-rows: 1fr auto;
+}
+
+.enquiry__message-field {
+  grid-template-rows: auto 1fr;
+}
+
+.enquiry__textarea {
+  height: 100%;
+  min-height: 12rem;
+}
+
+.enquiry__captcha {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.enquiry__submit {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.enquiry__consent {
+  display: grid;
+  gap: 0.5rem;
+  flex: 1 1 16rem;
+}
+
+.enquiry__send {
+  flex: none;
+}
+
+.enquiry__failure {
+  margin: 0;
+}
+
+.enquiry__done {
+  padding: 2.5rem;
+  border-radius: var(--sc-radius-md);
+  background: var(--sc-surface-muted);
+}
+
+.enquiry__done-heading {
+  margin: 0 0 0.5rem;
+  color: var(--sc-ink);
+  font: var(--mat-sys-headline-small);
+  font-weight: 500;
+}
+
+.enquiry__done-body {
+  margin: 0;
+  color: var(--sc-body);
+  font: var(--mat-sys-body-large);
+}
+
+.enquiry__reference {
+  color: var(--sc-ink);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@media (max-width: 60rem) {
+  .enquiry {
+    grid-template-columns: 1fr;
+  }
+
+  .enquiry__textarea {
+    min-height: 12rem;
+  }
+}
+
+@media (max-width: 34rem) {
+  .enquiry__names {
+    grid-template-columns: 1fr;
+  }
+
+  .enquiry__done {
+    padding: 1.75rem 1.5rem;
+  }
+}

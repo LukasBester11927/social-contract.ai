@@ -1,0 +1,23 @@
+<figure class="donut">
+  <svg
+    class="donut__ring"
+    viewBox="0 0 200 200"
+    role="img"
+    [attr.aria-label]="caption() + ', ' + score() + ' out of 100'"
+  >
+    <!-- Starts the first segment at twelve o'clock instead of three. -->
+    <g [attr.transform]="'rotate(-90 ' + centre + ' ' + centre + ')'">
+      @for (segment of segments(); track $index) {
+        <path
+          [class]="'donut__segment donut__segment--' + segment.shade"
+          [attr.d]="segment.path"
+        />
+      }
+    </g>
+  </svg>
+
+  <figcaption class="donut__centre" aria-hidden="true">
+    <span class="donut__caption">{{ caption() }}</span>
+    <span class="donut__score">{{ score() }}</span>
+  </figcaption>
+</figure>

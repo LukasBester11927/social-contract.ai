@@ -1,0 +1,38 @@
+<div class="verify">
+  <div class="verify__panel">
+    @switch (state()) {
+      @case ('working') {
+        <span class="verify__badge" aria-hidden="true">
+          <mat-icon>mail_outline</mat-icon>
+        </span>
+        <h1 class="verify__heading">Confirming your email</h1>
+        <p class="verify__body" role="status">One moment.</p>
+      }
+
+      @case ('done') {
+        <span class="verify__badge verify__badge--done" aria-hidden="true">
+          <mat-icon>check</mat-icon>
+        </span>
+        <h1 class="verify__heading">Email confirmed</h1>
+
+        @if (signedIn()) {
+          <p class="verify__body" role="status">Taking you to your dashboard.</p>
+        } @else {
+          <p class="verify__body" role="status">
+            Your account is ready. You can sign in now.
+          </p>
+          <a class="verify__resend" routerLink="/login">Go to log in</a>
+        }
+      }
+
+      @case ('failed') {
+        <span class="verify__badge verify__badge--failed" aria-hidden="true">
+          <mat-icon>error_outline</mat-icon>
+        </span>
+        <h1 class="verify__heading">That link did not work</h1>
+        <p class="verify__body" role="alert">{{ errorMessage() }}</p>
+        <a class="verify__resend" routerLink="/verify-email">Send a new link</a>
+      }
+    }
+  </div>
+</div>

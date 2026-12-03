@@ -1,0 +1,210 @@
+<h2 class="dialog__title" id="publication-form-heading">
+  {{ isEditing() ? 'Edit publication' : 'New publication' }}
+</h2>
+
+<form class="dialog__form" [formGroup]="form" (ngSubmit)="save()" novalidate>
+  <div class="sc-field">
+    <label class="sc-label" for="publication-form-title">
+      Title <span class="sc-required" aria-hidden="true">*</span>
+    </label>
+    <input
+      id="publication-form-title"
+      class="sc-input"
+      type="text"
+      formControlName="title"
+      [attr.aria-invalid]="showsError('title')"
+      [attr.aria-describedby]="
+        showsError('title') ? 'publication-form-title-error' : null
+      "
+    />
+    @if (showsError('title')) {
+      <p class="sc-error" id="publication-form-title-error">
+        Give a title of at least three characters.
+      </p>
+    }
+  </div>
+
+  <div class="sc-field">
+    <label class="sc-label" for="publication-form-abstract">Abstract</label>
+    <textarea
+      id="publication-form-abstract"
+      class="sc-textarea form__abstract"
+      formControlName="abstract"
+    ></textarea>
+  </div>
+
+  <div class="form__row">
+    <div class="sc-field">
+      <label class="sc-label" for="publication-form-type">Type</label>
+      <div class="form__select">
+        <select
+          id="publication-form-type"
+          class="sc-input"
+          formControlName="publicationType"
+        >
+          @for (type of types; track type.code) {
+            <option [value]="type.code">{{ type.name }}</option>
+          }
+        </select>
+        <mat-icon class="form__chevron" aria-hidden="true">expand_more</mat-icon>
+      </div>
+    </div>
+
+    <div class="sc-field">
+      <label class="sc-label" for="publication-form-category">Category</label>
+      <div class="form__select">
+        <select
+          id="publication-form-category"
+          class="sc-input"
+          formControlName="category"
+        >
+          <option value="">No category</option>
+          @for (category of categories; track category.code) {
+            <option [value]="category.code">{{ category.name }}</option>
+          }
+        </select>
+        <mat-icon class="form__chevron" aria-hidden="true">expand_more</mat-icon>
+      </div>
+    </div>
+  </div>
+
+  <div class="form__row">
+    <div class="sc-field">
+      <label class="sc-label" for="publication-form-status">Status</label>
+      <div class="form__select">
+        <select id="publication-form-status" class="sc-input" formControlName="status">
+          @for (status of statuses; track status) {
+            <option [value]="status">{{ statusNames[status] }}</option>
+          }
+        </select>
+        <mat-icon class="form__chevron" aria-hidden="true">expand_more</mat-icon>
+      </div>
+    </div>
+
+    <div class="sc-field">
+      <label class="sc-label" for="publication-form-date">Publication date</label>
+      <input
+        id="publication-form-date"
+        class="sc-input"
+        type="date"
+        formControlName="publishedOn"
+        [attr.aria-invalid]="form.controls.publishedOn.invalid"
+      />
+      @if (form.controls.publishedOn.hasError('required')) {
+        <p class="sc-error">A published document needs a date.</p>
+      }
+    </div>
+  </div>
+
+  <div class="form__row">
+    <div class="sc-field">
+      <label class="sc-label" for="publication-form-year">Reporting period</label>
+      <input
+        id="publication-form-year"
+        class="sc-input"
+        type="text"
+        list="publication-form-periods"
+        placeholder="2024/25"
+        formControlName="year"
+      />
+      <!-- Suggestions, not a fixed list: the API accepts a period that has
+           not been published yet, which a select built from these would
+           forbid. -->
+      <datalist id="publication-form-periods">
+        @for (label of periodLabels(); track label) {
+          <option [value]="label"></option>
+        }
+      </datalist>
+    </div>
+
+    <div class="sc-field">
+      <label class="sc-label" for="publication-form-scope"
+        >Municipality or region</label
+      >
+      <div class="form__select">
+        <select id="publication-form-scope" class="sc-input" formControlName="scope">
+          <option value="">Not about one place</option>
+          @for (scope of scopes(); track scope.slug) {
+            <option [value]="scope.slug">{{ scope.displayName }}</option>
+          }
+        </select>
+        <mat-icon class="form__chevron" aria-hidden="true">expand_more</mat-icon>
+      </div>
+    </div>
+  </div>
+
+  <!-- Files sit outside the reactive form: an input of type file has no value
+       a form control can hold. -->
+  <div class="form__files">
+    <div class="file">
+      <span class="file__label">
+        PDF
+        @if (!isEditing()) {
+          <span class="sc-required" aria-hidden="true">*</span>
+        }
+      </span>
+
+      <label class="file__button">
+        <mat-icon aria-hidden="true">upload_file</mat-icon>
+        <span>{{
+          file() ? 'Change PDF' : isEditing() ? 'Replace PDF' : 'Choose PDF'
+        }}</span>
+        <input type="file" accept=".pdf,application/pdf" (change)="pickFile($event)" />
+      </label>
+
+      <span class="file__name">
+        @if (file(); as chosen) {
+          {{ chosen.name }}
+        } @else if (existing?.file; as stored) {
+          {{ stored.filename }}
+        } @else {
+          Nothing chosen
+        }
+      </span>
+
+      @if (isEditing()) {
+        <p class="field__hint">
+          The file you replace is kept, so there is still a record of the edition
+          anybody has already downloaded.
+        </p>
+      }
+    </div>
+
+    <div class="file">
+      <span class="file__label">Cover image</span>
+
+      <label class="file__button">
+        <mat-icon aria-hidden="true">image</mat-icon>
+        <span>{{ coverName() ? 'Change cover' : 'Choose cover' }}</span>
+        <input type="file" [accept]="imageTypes" (change)="pickCover($event)" />
+      </label>
+
+      <span class="file__name">{{ coverName() ?? 'No cover' }}</span>
+
+      @if (coverName()) {
+        <button type="button" class="file__remove" (click)="removeCover()">
+          Remove cover
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (fileError()) {
+    <p class="sc-error" role="alert">{{ fileError() }}</p>
+  }
+
+  @if (errorMessage()) {
+    <p class="sc-error" role="alert">{{ errorMessage() }}</p>
+  }
+
+  <div class="dialog__actions">
+    <button type="button" class="sc-btn sc-btn--ghost" (click)="cancel()">
+      Cancel
+    </button>
+    <button type="submit" class="sc-btn sc-btn--primary" [disabled]="isSaving()">
+      {{
+        isSaving() ? 'Saving...' : isEditing() ? 'Save changes' : 'Create publication'
+      }}
+    </button>
+  </div>
+</form>

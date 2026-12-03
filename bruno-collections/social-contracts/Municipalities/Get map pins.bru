@@ -1,0 +1,27 @@
+meta {
+  name: Get map pins
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/municipalities/geo
+  body: none
+  auth: none
+}
+
+params:query {
+  ~year: 2024/25
+  ~province: WC,EC
+  ~type: metro
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  every municipality with coordinates, unpaged. municipalities
+  with no score come back with `score: null` so the map can grey
+  them instead of dropping them.
+}

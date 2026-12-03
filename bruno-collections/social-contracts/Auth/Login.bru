@@ -1,0 +1,45 @@
+meta {
+  name: Login
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/auth/login
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "{{email}}",
+    "password": "{{password}}"
+  }
+}
+
+assert {
+  res.status: eq 200
+}
+
+script:post-response {
+  // Every later request picks the token up through the collection's bearer auth.
+  if (res.getStatus() === 200 && res.getBody()?.accessToken) {
+    bru.setVar('accessToken', res.getBody().accessToken);
+  }
+}
+
+tests {
+  test('sets an httpOnly refresh cookie', function () {
+    const setCookie = res.getHeader('set-cookie') ?? [];
+    const cookies = Array.isArray(setCookie) ? setCookie : [setCookie];
+    const refresh = cookies.find((c) => c.startsWith('sc_rt='));
+    expect(refresh, 'sc_rt cookie').to.be.a('string');
+    expect(refresh.toLowerCase()).to.include('httponly');
+    expect(refresh.toLowerCase()).to.include('samesite');
+  });
+}
+
+docs {
+  returns `{ accessToken }` and sets the
+  `sc_rt` refresh cookie (HttpOnly, Secure in production, SameSite).
+}

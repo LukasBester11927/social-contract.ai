@@ -1,0 +1,25 @@
+# One state file per environment. Copy this for a new environment:
+#
+#   cp backend.hcl.example backend.production.hcl   # key: .../app/production/...
+#
+# Then switch between them with -reconfigure, which `make app-init ENV=<env>`
+# does for you:
+#
+#   terraform init -reconfigure -backend-config=backend.<env>.hcl
+#   terraform apply -var-file=env/<env>.tfvars
+#
+# Separate state files rather than workspaces, so the environment and the state
+# cannot be loosely paired. The Makefile's check_backend guard compares the key
+# below with ENV before every plan and apply, which is why the environment must
+# appear in the key as /<env>/.
+#
+# The bucket is the one MnR-Server-Infrastructure's `make bootstrap` created. It
+# is account specific rather than secret, and the real backend.<env>.hcl files
+# are committed (the infra repo's rule since 2026-08-19).
+
+bucket = "mnr-terraform-state-204926377547"
+key    = "shared-services/social-contract/app/production/terraform.tfstate"
+region = "af-south-1"
+
+encrypt      = true
+use_lockfile = true

@@ -1,0 +1,173 @@
+<section class="auth">
+  <header class="auth__head">
+    <img class="auth__mark" src="brand/social-contract-ai-mark.svg" alt="" />
+
+    <h1 class="auth__heading">Set up your account</h1>
+
+    @if (invitation(); as invite) {
+      <p class="auth__subheading">
+        @if (invite.invitedBy) {
+          {{ invite.invitedBy }} invited you to Social Contract.
+        } @else {
+          You have been invited to Social Contract.
+        }
+        Choose a password and the account is yours.
+      </p>
+    } @else {
+      <p class="auth__subheading">Access in-depth data reports and analytics</p>
+    }
+  </header>
+
+  @switch (state()) {
+    @case ('loading') {
+      <p class="auth__pending" role="status">Checking your invitation...</p>
+    }
+
+    @case ('dead') {
+      <p class="auth__failure" role="alert">{{ errorMessage() }}</p>
+      <a class="sc-btn sc-btn--primary auth__submit" routerLink="/login"
+        >Go to log in</a
+      >
+    }
+
+    @case ('ready') {
+      <form class="auth__form" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+        <!-- Shown, not editable. The invitation is for one address and the API
+             takes it off the row, so an input here would be a field that
+             cannot change anything. -->
+        <div class="sc-field">
+          <span class="sc-label" id="invite-email-label">Email</span>
+          <p class="auth__fixed" aria-labelledby="invite-email-label">
+            {{ invitation()?.email }}
+          </p>
+        </div>
+
+        <!-- What the account is being given, shown for the same reason the
+             address is: the invitee should be able to see what they are
+             accepting before they set a password. Not editable either, the
+             assignment being the admin's decision and not theirs. An empty
+             list is left unsaid rather than announced as "no municipalities",
+             which reads as a problem when it only means nobody has decided
+             yet. -->
+        @if (invitation()?.municipalities?.length) {
+          <div class="sc-field">
+            <span class="sc-label" id="invite-access-label">Your dashboards</span>
+            <p class="auth__fixed" aria-labelledby="invite-access-label">
+              {{ municipalityNames() }}
+            </p>
+          </div>
+        }
+
+        <div class="sc-field">
+          <label class="sc-label" for="invite-name">Full name</label>
+          <input
+            id="invite-name"
+            class="sc-input"
+            type="text"
+            autocomplete="name"
+            placeholder="Enter your full name"
+            [maxlength]="maxNameLength"
+            formControlName="displayName"
+            [attr.aria-invalid]="showsError('displayName')"
+            aria-describedby="invite-name-hint"
+          />
+          <p class="auth__hint" id="invite-name-hint">
+            Optional. This is the name other people see.
+          </p>
+        </div>
+
+        <div class="sc-field">
+          <label class="sc-label" for="invite-password">
+            Password <span class="sc-required" aria-hidden="true">*</span>
+          </label>
+
+          <div class="auth__control">
+            <input
+              id="invite-password"
+              class="sc-input"
+              [type]="passwordVisible() ? 'text' : 'password'"
+              autocomplete="new-password"
+              placeholder="Choose a password"
+              formControlName="password"
+              (input)="password.set($any($event.target).value)"
+              [attr.aria-invalid]="showsError('password')"
+              aria-describedby="invite-password-strength"
+            />
+            <button
+              type="button"
+              class="auth__reveal"
+              [matTooltip]="passwordVisible() ? 'Hide password' : 'Show password'"
+              [attr.aria-label]="passwordVisible() ? 'Hide password' : 'Show password'"
+              [attr.aria-pressed]="passwordVisible()"
+              (click)="togglePassword()"
+            >
+              <mat-icon>{{
+                passwordVisible() ? 'visibility_off' : 'visibility'
+              }}</mat-icon>
+            </button>
+          </div>
+
+          <div class="strength">
+            <div
+              class="strength__track"
+              [class]="'strength__track--' + strength().level"
+              aria-hidden="true"
+            >
+              <span
+                class="strength__fill"
+                [style.inline-size.%]="strength().fill * 100"
+              >
+              </span>
+            </div>
+
+            <p class="strength__row" id="invite-password-strength">
+              <span class="strength__label">Password strength:</span>
+              <span class="strength__value">{{ strength().label }}</span>
+            </p>
+          </div>
+
+          @if (showsError('password')) {
+            <p class="sc-error" id="invite-password-error">
+              Use at least {{ minLength }} characters.
+            </p>
+          }
+        </div>
+
+        <div class="auth__legal">
+          <label class="sc-checkbox">
+            <input
+              type="checkbox"
+              formControlName="acceptedTerms"
+              [attr.aria-invalid]="showsError('acceptedTerms')"
+              [attr.aria-describedby]="
+                showsError('acceptedTerms') ? 'invite-terms-error' : null
+              "
+            />
+            <span>
+              I accept the <a routerLink="/privacy-policy">Privacy Policy</a> and
+              <a routerLink="/terms-of-use">Terms &amp; Conditions</a>
+            </span>
+          </label>
+
+          @if (showsError('acceptedTerms')) {
+            <p class="sc-error" id="invite-terms-error">
+              Please accept the policies to create an account.
+            </p>
+          }
+        </div>
+
+        @if (errorMessage()) {
+          <p class="auth__failure" role="alert">{{ errorMessage() }}</p>
+        }
+
+        <button
+          type="submit"
+          class="sc-btn sc-btn--primary auth__submit"
+          [disabled]="submitting()"
+        >
+          {{ submitting() ? 'Setting up your account...' : 'Create account' }}
+        </button>
+      </form>
+    }
+  }
+</section>

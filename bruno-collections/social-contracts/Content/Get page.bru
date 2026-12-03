@@ -1,0 +1,21 @@
+meta {
+  name: Get page
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/content/pages/services
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+  res.body.slug: eq services
+}
+
+docs {
+  editorial pages. drafts are not served: an unpublished slug
+  returns the same 404 as one that does not exist.
+}

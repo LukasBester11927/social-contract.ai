@@ -1,0 +1,103 @@
+@if (firstMonth()) {
+  <!-- One window for the whole page. The score, the pillars and the tiles
+       report on the newest period inside it, and the chart draws every
+       period inside it. -->
+  <section class="range-bar" aria-label="Reporting window">
+    <span class="range-bar__label">Showing</span>
+
+    <sc-month-picker
+      label="From month"
+      [value]="range().from"
+      [min]="firstMonth()"
+      [max]="lastMonth()"
+      (monthChange)="chooseFrom($event)"
+    />
+
+    <span class="range-bar__label" aria-hidden="true">to</span>
+
+    <sc-month-picker
+      label="To month"
+      [value]="range().to"
+      [min]="firstMonth()"
+      [max]="lastMonth()"
+      (monthChange)="chooseTo($event)"
+    />
+
+    @if (isNarrowed()) {
+      <button type="button" class="range-bar__reset" (click)="resetRange()">
+        Show everything
+      </button>
+    }
+  </section>
+}
+
+<section class="stat-row">
+  <sc-stat-tile [label]="growthTileLabel()" [value]="growthLabel()" />
+  <sc-stat-tile
+    label="Report Date"
+    [value]="(stats().score.reportDate | date: 'd MMMM y') ?? 'Not yet reported'"
+  />
+</section>
+
+<section class="main-grid">
+  <article class="card score-card">
+    <div class="score-card__band">
+      <div class="score-card__header">
+        <p class="score-card__title">SCI Score</p>
+      </div>
+
+      @if (hasScore()) {
+        <div class="score-card__headline">
+          <span class="score-card__value">{{ scoreDisplay() }} / 100</span>
+          @if (scoreChangeLabel(); as changeLabel) {
+            <span
+              class="score-card__delta"
+              [class.score-card__delta--down]="!scoreImproved()"
+            >
+              {{ changeLabel }} from previous {{ growthUnit() }}
+              <mat-icon aria-hidden="true">{{
+                scoreImproved() ? 'trending_up' : 'trending_down'
+              }}</mat-icon>
+            </span>
+          }
+        </div>
+      } @else {
+        <p class="score-card__empty">
+          {{
+            isNarrowed()
+              ? 'Nothing scored in these months.'
+              : 'Not yet scored for this period.'
+          }}
+        </p>
+      }
+    </div>
+
+    <div class="score-card__body">
+      @if ((stats().trend ?? []).length > 0) {
+        <sc-score-trend-chart
+          [points]="stats().trend ?? []"
+          [granularity]="stats().trendGranularity"
+          [municipalityLabel]="stats().header.name"
+          [provinceLabel]="stats().header.province.abbreviation + ' Average'"
+        />
+      } @else {
+        <p class="card__empty">Not enough score history yet.</p>
+      }
+    </div>
+  </article>
+
+  <article class="card">
+    <div class="card__header">
+      <h2 class="card__title">Score Metrics</h2>
+      @if (periodShown(); as shown) {
+        <span class="year-pill year-pill--static">{{ shown }}</span>
+      }
+    </div>
+
+    @if ((stats().pillars ?? []).length > 0) {
+      <sc-score-bars [bars]="pillarBars()" label="Pillar scores" />
+    } @else {
+      <p class="card__empty">No score metrics published yet.</p>
+    }
+  </article>
+</section>

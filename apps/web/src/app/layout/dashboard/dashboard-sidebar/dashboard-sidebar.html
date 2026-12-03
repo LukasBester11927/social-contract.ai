@@ -1,0 +1,325 @@
+<nav
+  id="dashboard-nav"
+  class="sidebar"
+  [class.sidebar--collapsed]="rail()"
+  [class.sidebar--drawer]="drawer()"
+  [class.sidebar--open]="drawer() && open()"
+  [inert]="hidden()"
+  aria-label="Dashboard"
+>
+  <div class="sidebar__top">
+    <a
+      class="sidebar__brand"
+      routerLink="/dashboard"
+      aria-label="social-contract.ai home"
+    >
+      <img
+        class="sidebar__brand-logo"
+        src="brand/social-contract-ai-logo-clean-white.svg"
+        alt=""
+      />
+    </a>
+
+    @if (drawer()) {
+      <button
+        #closeButton
+        type="button"
+        class="sidebar__close"
+        aria-label="Close navigation"
+        (click)="closeRequested.emit()"
+      >
+        <mat-icon aria-hidden="true">close</mat-icon>
+      </button>
+    }
+  </div>
+
+  @if (!drawer()) {
+    <button
+      type="button"
+      class="sidebar__collapse"
+      [matTooltip]="collapsed() ? 'Expand navigation' : 'Collapse navigation'"
+      [attr.aria-pressed]="collapsed()"
+      (click)="toggleCollapsed()"
+    >
+      <mat-icon aria-hidden="true">chevron_left</mat-icon>
+    </button>
+  }
+
+  <ul class="sidebar__nav">
+    <li>
+      <a
+        class="sidebar__link"
+        routerLink="/dashboard"
+        routerLinkActive="sidebar__link--active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        [matTooltip]="rail() ? 'Home' : ''"
+      >
+        <mat-icon aria-hidden="true">home</mat-icon>
+        <span>Home</span>
+      </a>
+    </li>
+    <li>
+      <a
+        class="sidebar__link"
+        routerLink="/dashboard/publications"
+        routerLinkActive="sidebar__link--active"
+        [matTooltip]="rail() ? 'Publications' : ''"
+      >
+        <mat-icon aria-hidden="true">library_books</mat-icon>
+        <span>Publications</span>
+      </a>
+    </li>
+    <!-- National Dashboard, hidden until there is one. The route and the
+         `NationalDashboard` component stay: uncommenting this entry is all it
+         takes to put the link back, and until then nothing in the rail sends
+         anybody to a "coming soon" placeholder.
+
+    <li>
+      <a
+        routerLink="/national-dashboard"
+        routerLinkActive="sidebar__link--active"
+        class="sidebar__link"
+        [matTooltip]="rail() ? 'National Dashboard' : ''"
+      >
+        <mat-icon aria-hidden="true">insert_chart</mat-icon>
+        <span>National Dashboard</span>
+      </a>
+    </li>
+    -->
+
+    <!-- Provincial Dashboards, hidden with the national one above it. All
+         nine rows point at the one `/provincial-dashboard` placeholder, so the
+         group listed provinces that could not be opened separately yet.
+         `provincialDashboards` and `provincialExpanded` are left on the
+         component, so restoring the group is this comment and nothing else.
+
+    <li>
+      <button
+        type="button"
+        class="sidebar__link sidebar__group-toggle"
+        [matTooltip]="rail() ? 'Provincial Dashboards' : ''"
+        [attr.aria-expanded]="provincialExpanded()"
+        (click)="provincialExpanded.set(!provincialExpanded())"
+      >
+        <mat-icon aria-hidden="true">account_tree</mat-icon>
+        <span>Provincial Dashboards</span>
+        <mat-icon aria-hidden="true" class="sidebar__chevron">
+          {{ provincialExpanded() ? 'expand_less' : 'expand_more' }}
+        </mat-icon>
+      </button>
+
+      @if (provincialExpanded()) {
+        <div class="sidebar__subnav-wrap">
+          <ul class="sidebar__subnav">
+            @for (item of provincialDashboards(); track item.label) {
+              <li>
+                @if (item.path) {
+                  <a class="sidebar__sublink" [routerLink]="item.path">
+                    {{ item.label }}
+                    @if (item.score !== null) {
+                      <span class="sidebar__score">{{ item.score }}</span>
+                    }
+                  </a>
+                } @else {
+                  <button type="button" class="sidebar__sublink" matTooltip="Coming soon">
+                    {{ item.label }}
+                    @if (item.score !== null) {
+                      <span class="sidebar__score">{{ item.score }}</span>
+                    }
+                  </button>
+                }
+              </li>
+            }
+          </ul>
+        </div>
+      }
+    </li>
+    -->
+
+    <li>
+      <button
+        type="button"
+        class="sidebar__link sidebar__group-toggle"
+        [matTooltip]="rail() ? 'Municipal Dashboards' : ''"
+        [attr.aria-expanded]="municipalExpanded()"
+        (click)="municipalExpanded.set(!municipalExpanded())"
+      >
+        <mat-icon aria-hidden="true">location_city</mat-icon>
+        <span>Municipal Dashboards</span>
+        <mat-icon aria-hidden="true" class="sidebar__chevron">
+          {{ municipalExpanded() ? 'expand_less' : 'expand_more' }}
+        </mat-icon>
+      </button>
+
+      @if (municipalExpanded()) {
+        <div class="sidebar__subnav-wrap">
+          <ul class="sidebar__subnav">
+            @for (item of municipalDashboards(); track item.label) {
+              <li>
+                @if (item.path) {
+                  <a
+                    class="sidebar__sublink"
+                    [class.sidebar__sublink--active]="item.active"
+                    [routerLink]="item.path"
+                  >
+                    {{ item.label }}
+                    @if (item.score !== null) {
+                      <span class="sidebar__score">{{ item.score }}</span>
+                    }
+                  </a>
+                } @else {
+                  <button
+                    type="button"
+                    class="sidebar__sublink"
+                    matTooltip="Coming soon"
+                  >
+                    {{ item.label }}
+                    @if (item.score !== null) {
+                      <span class="sidebar__score">{{ item.score }}</span>
+                    }
+                  </button>
+                }
+              </li>
+            }
+          </ul>
+        </div>
+      }
+    </li>
+
+    <!-- Phase 2, hidden for the same reason as the two above: `/phase-2`
+         renders the same "coming soon" placeholder, and the rail should not
+         advertise a release that has nothing behind it yet.
+
+    <li>
+      <a
+        routerLink="/phase-2"
+        routerLinkActive="sidebar__link--active"
+        class="sidebar__link"
+        [matTooltip]="rail() ? 'Phase 2' : ''"
+      >
+        <mat-icon aria-hidden="true">emoji_events</mat-icon>
+        <span>Phase 2</span>
+      </a>
+    </li>
+    -->
+
+    @if (auth.isAdmin()) {
+      <li>
+        <button
+          type="button"
+          class="sidebar__link sidebar__group-toggle"
+          [matTooltip]="rail() ? 'System Administration' : ''"
+          [attr.aria-expanded]="systemAdminExpanded()"
+          (click)="systemAdminExpanded.set(!systemAdminExpanded())"
+        >
+          <mat-icon aria-hidden="true">admin_panel_settings</mat-icon>
+          <span>System Administration</span>
+          <mat-icon aria-hidden="true" class="sidebar__chevron">
+            {{ systemAdminExpanded() ? 'expand_less' : 'expand_more' }}
+          </mat-icon>
+        </button>
+
+        @if (systemAdminExpanded()) {
+          <div class="sidebar__subnav-wrap">
+            <ul class="sidebar__subnav">
+              <li>
+                <a
+                  class="sidebar__sublink"
+                  routerLink="/dashboard/admin/users"
+                  routerLinkActive="sidebar__sublink--active"
+                >
+                  User Management
+                </a>
+              </li>
+              <li>
+                <a
+                  class="sidebar__sublink"
+                  routerLink="/dashboard/admin/publications"
+                  routerLinkActive="sidebar__sublink--active"
+                >
+                  Publication Management
+                </a>
+              </li>
+              <li>
+                <a
+                  class="sidebar__sublink"
+                  routerLink="/dashboard/admin/municipalities"
+                  routerLinkActive="sidebar__sublink--active"
+                >
+                  Municipality Management
+                </a>
+              </li>
+            </ul>
+          </div>
+        }
+      </li>
+    }
+  </ul>
+
+  <!-- The promo went the same way as the three nav entries above it. Its
+       Explore button used to link to the public `/explore`, which `guestGuard`
+       now bounces straight back here, so it had already become a tooltip
+       advertising a page a signed-in visitor cannot reach.
+
+  <div class="sidebar__promo">
+    <p class="sidebar__promo-title">Discover more dashboards</p>
+    <p class="sidebar__promo-body">
+      We deliver insights spanning all 257 municipalities and 9 provinces.
+    </p>
+    <button
+      type="button"
+      class="sc-btn sc-btn--on-band sc-btn--sm sidebar__promo-cta"
+      matTooltip="Coming soon"
+    >
+      Explore
+    </button>
+  </div>
+  -->
+
+  <ul class="sidebar__nav sidebar__nav--bottom">
+    <li>
+      <button
+        type="button"
+        class="sidebar__link"
+        [matTooltip]="rail() ? 'About' : ''"
+        (click)="openAbout()"
+      >
+        <mat-icon aria-hidden="true">info</mat-icon>
+        <span>About</span>
+      </button>
+    </li>
+    <li>
+      <a
+        class="sidebar__link"
+        routerLink="/dashboard/contact"
+        routerLinkActive="sidebar__link--active"
+        [matTooltip]="rail() ? 'Contact us' : ''"
+      >
+        <mat-icon aria-hidden="true">mail</mat-icon>
+        <span>Contact us</span>
+      </a>
+    </li>
+  </ul>
+
+  <button
+    type="button"
+    class="sidebar__account"
+    [matMenuTriggerFor]="accountMenu"
+    [matTooltip]="rail() ? 'Account menu' : ''"
+    [attr.aria-label]="'Account menu for ' + accountLabel()"
+  >
+    <span class="sidebar__avatar" aria-hidden="true">{{ userInitials() }}</span>
+    <span class="sidebar__account-info">
+      <span class="sidebar__account-name">{{ auth.user()?.displayName }}</span>
+      <span class="sidebar__account-email">{{ auth.user()?.email }}</span>
+    </span>
+    <mat-icon aria-hidden="true" class="sidebar__account-chevron">unfold_more</mat-icon>
+  </button>
+
+  <mat-menu #accountMenu="matMenu" class="sc-account-menu">
+    <button mat-menu-item type="button" (click)="signOut()">
+      <mat-icon>logout</mat-icon>
+      <span>Sign out</span>
+    </button>
+  </mat-menu>
+</nav>

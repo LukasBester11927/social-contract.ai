@@ -1,0 +1,43 @@
+meta {
+  name: Update user
+  type: http
+  seq: 6
+}
+
+patch {
+  url: {{baseUrl}}/admin/users/{{userId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "role": "admin",
+    "disabled": false
+  }
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  changes a role, suspends an account (`disabled: true`) or
+  restores one. both fields are optional; at least one is
+  required.
+
+  there is no DELETE. `disabled_at` is set instead, so the
+  audit trail that references the account keeps resolving.
+
+  an admin cannot aim either change at their own account,
+  which answers 403. that is also what stops the last admin
+  being demoted or suspended.
+
+  both changes revoke every refresh token the user holds, so
+  a demotion or a suspension cannot be renewed past the
+  current access token.
+}

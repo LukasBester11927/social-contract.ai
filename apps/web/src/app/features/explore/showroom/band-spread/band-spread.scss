@@ -1,0 +1,87 @@
+:host {
+  display: block;
+}
+
+.total {
+  margin: 0 0 1rem;
+  color: var(--sc-subtle);
+  font: var(--mat-sys-body-medium);
+}
+
+.total__value {
+  margin-right: 0.25rem;
+  color: var(--sc-ink);
+  font-size: 2rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+// Flex growth carries the proportions, so the parts always fill the bar
+// exactly however the percentages round.
+.stack {
+  display: flex;
+  gap: 0.25rem;
+  height: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.stack__part {
+  flex-basis: 0;
+  min-width: 0.25rem;
+  border-radius: var(--sc-radius-pill);
+}
+
+.bands {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.band {
+  display: grid;
+  grid-template-columns: auto 1fr auto 3rem;
+  align-items: center;
+  gap: 0.875rem;
+  padding: 0.625rem 0.75rem;
+  border-radius: var(--sc-radius-sm);
+  color: var(--sc-ink);
+}
+
+.band__swatch {
+  width: 0.875rem;
+  height: 0.875rem;
+  border-radius: 50%;
+}
+
+.band__name {
+  display: grid;
+  font: var(--mat-sys-label-large);
+  font-weight: 600;
+}
+
+.band__range {
+  color: var(--sc-subtle);
+  font: var(--mat-sys-label-small);
+  font-weight: 400;
+}
+
+.band__count {
+  font: var(--mat-sys-title-medium);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.band__share {
+  color: var(--sc-subtle);
+  font: var(--mat-sys-label-medium);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.empty {
+  margin: 0;
+  color: var(--sc-subtle);
+  font: var(--mat-sys-body-medium);
+}

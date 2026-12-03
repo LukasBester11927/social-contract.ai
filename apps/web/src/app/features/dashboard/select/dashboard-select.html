@@ -1,0 +1,125 @@
+<main class="content">
+  <header class="page-header">
+    <div class="page-header__text">
+      <h1 class="page-header__title">Choose a municipality</h1>
+      <p class="page-header__lead">
+        Open a municipality to see its Social Contract Index score and the metrics
+        behind each pillar.
+      </p>
+    </div>
+  </header>
+
+  <!-- Each option marks itself selected rather than the select taking a
+       `[value]`. The options arrive with `/lookups`, after the first render,
+       and a value set before its option exists is lost: `?province=WC` would
+       filter the grid while the box beside it said "All provinces". -->
+  <div class="filters" role="search" aria-label="Municipalities">
+    <div class="filters__search">
+      <mat-icon class="filters__search-icon" aria-hidden="true">search</mat-icon>
+      <label class="sc-visually-hidden" for="select-search"
+        >Search municipalities</label
+      >
+      <input
+        id="select-search"
+        class="sc-input filters__search-input"
+        type="search"
+        autocomplete="off"
+        placeholder="Search by name or code"
+        [value]="searchDraft()"
+        (input)="searchDraft.set($any($event.target).value)"
+      />
+    </div>
+
+    <div class="filters__select">
+      <label class="sc-visually-hidden" for="select-type">Filter by type</label>
+      <select
+        id="select-type"
+        class="sc-input"
+        (change)="selectType($any($event.target).value)"
+      >
+        <option value="" [selected]="!filter().type">All types</option>
+        @for (item of lookups.municipalityTypes(); track item.code) {
+          <option [value]="item.code" [selected]="item.code === filter().type">
+            {{ item.name }}
+          </option>
+        }
+      </select>
+      <mat-icon class="filters__chevron" aria-hidden="true">expand_more</mat-icon>
+    </div>
+
+    <div class="filters__select">
+      <label class="sc-visually-hidden" for="select-province">Filter by province</label>
+      <select
+        id="select-province"
+        class="sc-input"
+        (change)="selectProvince($any($event.target).value)"
+      >
+        <option value="" [selected]="!filter().province">All provinces</option>
+        @for (item of lookups.provinces(); track item.abbreviation) {
+          <option
+            [value]="item.abbreviation"
+            [selected]="item.abbreviation === filter().province"
+          >
+            {{ item.name }}
+          </option>
+        }
+      </select>
+      <mat-icon class="filters__chevron" aria-hidden="true">expand_more</mat-icon>
+    </div>
+  </div>
+
+  @if (errorMessage(); as message) {
+    <p class="select__empty" role="alert">{{ message }}</p>
+  } @else if (hasNone()) {
+    <p class="select__empty">
+      No municipality has been published yet. There will be a dashboard here as soon as
+      the first one is imported.
+    </p>
+  } @else if (hasNoMatch()) {
+    <div class="select__empty" role="status">
+      <p class="select__empty-text">No municipalities match that search.</p>
+      <button type="button" class="sc-btn sc-btn--soft" (click)="clearFilters()">
+        Clear filters
+      </button>
+    </div>
+  } @else {
+    @if (meta(); as meta) {
+      @if (meta.totalItems > 0) {
+        <p class="select__count" role="status">
+          {{ countLabel() }}
+          @if (isFiltered()) {
+            <button type="button" class="select__clear" (click)="clearFilters()">
+              Clear filters
+            </button>
+          }
+        </p>
+      }
+    }
+
+    <!-- `aria-busy` rather than swapping the grid for a spinner: the cards on
+         screen stay readable while the next page is fetched, which is what
+         keeps the page from jumping on every click of the pager. -->
+    <div class="select__grid" [attr.aria-busy]="isLoading()">
+      @for (item of items(); track item.code) {
+        <sc-municipality-card
+          [municipality]="item"
+          [linkPath]="dashboardPath(item.code)"
+        />
+      }
+    </div>
+
+    @if (meta(); as meta) {
+      @if (meta.totalPages > 1) {
+        <sc-table-pagination
+          class="select__pagination"
+          [page]="meta.page"
+          [totalPages]="meta.totalPages"
+          [pageSize]="meta.pageSize"
+          [pageSizeOptions]="[]"
+          label="Municipalities"
+          (pageChange)="onPage($event)"
+        />
+      }
+    }
+  }
+</main>

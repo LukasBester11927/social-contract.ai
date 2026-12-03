@@ -1,0 +1,142 @@
+.score-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.score-bars__row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+// The track spans the row and the bar inside it is as wide as its score, so
+// the bars compare at a glance. `min-width: 0` lets the track shrink below
+// the label, or the label would set the width and every bar would look full.
+.score-bars__track {
+  flex: 1;
+  min-width: 0;
+}
+
+// A low score leaves a bar too short for its label, so the label is cut to an
+// ellipsis and `TruncatedTooltip` shows it in full on hover.
+.score-bars__label {
+  display: block;
+  box-sizing: border-box;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  padding: 0.5rem 0.875rem;
+  font: var(--mat-sys-label-large);
+  font-weight: 500;
+}
+
+// The min-width keeps a zero visible as a stub rather than nothing at all.
+.score-bars__bar {
+  min-width: 2.5rem;
+  border-radius: var(--sc-radius-pill);
+  color: var(--sc-on-accent);
+}
+
+.score-bars__label--unscored {
+  padding-inline: 0;
+  color: var(--sc-subtle);
+}
+
+.score-bars__score {
+  flex: none;
+  min-width: 1.5rem;
+  text-align: right;
+  color: var(--sc-body);
+  font: var(--mat-sys-label-large);
+  font-variant-numeric: tabular-nums;
+}
+
+.score-bars__score--unscored {
+  color: var(--sc-subtle);
+}
+
+.score-bars__info {
+  color: var(--sc-subtle);
+}
+
+.score-bars__name {
+  display: none;
+}
+
+// ---------------------------------------------------------------------------
+// Phone
+// ---------------------------------------------------------------------------
+
+// A metric is named inside its own bar, so the name gets as much room as the
+// score does: on a phone a 3 out of 10 is about five characters wide, and
+// "Audit Committee / Municipal Public Accounts Committee functionality" was
+// an ellipsis. The tooltip that recovers it needs a hover, which a touch
+// screen does not have.
+//
+// The name moves to a line of its own above a slim bar instead, the layout
+// the public profile's pillar list uses at the same width. The bar is drawn
+// against a track, so a short one still reads as a share of ten and an
+// unscored metric shows an empty track rather than nothing.
+@media (max-width: 40rem) {
+  .score-bars {
+    gap: 0.875rem;
+  }
+
+  .score-bars__row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 0.75rem;
+    row-gap: 0.375rem;
+  }
+
+  .score-bars__name {
+    display: block;
+    grid-column: 1 / -1;
+    color: var(--sc-body);
+    font: var(--mat-sys-body-medium);
+    overflow-wrap: anywhere;
+  }
+
+  // The icon belongs to the name, so it moves up onto the name's line,
+  // across from it over the score. Placed explicitly, which leaves the track
+  // and the score to fill the second line in their usual order.
+  .score-bars__row:has(.score-bars__info) .score-bars__name {
+    grid-column: 1;
+  }
+
+  .score-bars__info {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+  }
+
+  .score-bars__track {
+    display: block;
+    height: 0.625rem;
+    border-radius: var(--sc-radius-pill);
+    background: var(--sc-surface-muted);
+  }
+
+  .score-bars__label {
+    height: 100%;
+    padding: 0;
+  }
+
+  .score-bars__bar {
+    min-width: 0.625rem;
+  }
+
+  .score-bars__text {
+    display: none;
+  }
+
+  .score-bars__score {
+    font: var(--mat-sys-label-large);
+    font-weight: 600;
+  }
+}

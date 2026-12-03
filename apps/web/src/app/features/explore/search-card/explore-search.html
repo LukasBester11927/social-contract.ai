@@ -1,0 +1,88 @@
+<form class="search" (submit)="onSubmit($event)" role="search">
+  <div class="search__top">
+    <div class="search__field">
+      <label class="search__label" for="municipality-search">Search municipality</label>
+      <input
+        id="municipality-search"
+        class="search__input"
+        type="search"
+        name="search"
+        autocomplete="off"
+        placeholder="Search municipality"
+        [value]="search()"
+        (input)="onSearchInput($event)"
+      />
+      <mat-icon class="search__field-icon">search</mat-icon>
+    </div>
+
+    <button type="submit" class="sc-btn sc-btn--primary search__submit">Search</button>
+  </div>
+
+  <div class="search__filters">
+    <button
+      type="button"
+      class="sc-btn sc-btn--soft search__explainer"
+      (click)="openPillarGuide()"
+    >
+      <span>Understand our metrics</span>
+      <mat-icon aria-hidden="true">info_outline</mat-icon>
+    </button>
+
+    <div class="search__segments" role="group" aria-label="Municipality type">
+      @for (segment of typeSegments; track segment.value) {
+        <button
+          type="button"
+          class="search__segment"
+          [class.search__segment--on]="type() === segment.value"
+          [attr.aria-pressed]="type() === segment.value"
+          (click)="type.set(segment.value)"
+        >
+          {{ segment.label }}
+        </button>
+      }
+    </div>
+
+    <button
+      type="button"
+      class="search__select"
+      [class.search__select--set]="province() !== null"
+      [matMenuTriggerFor]="provinceMenu"
+    >
+      <span>{{ provinceLabel() }}</span>
+      <mat-icon>expand_more</mat-icon>
+    </button>
+    <mat-menu #provinceMenu="matMenu">
+      <button mat-menu-item type="button" (click)="province.set(null)">
+        All provinces
+      </button>
+      @for (item of lookups.provinces(); track item.abbreviation) {
+        <button mat-menu-item type="button" (click)="province.set(item.abbreviation)">
+          {{ item.name }}
+        </button>
+      }
+      @if (lookups.provinces().length === 0) {
+        <button mat-menu-item type="button" disabled>
+          {{ lookups.hasFailed() ? 'Provinces unavailable' : 'Loading provinces' }}
+        </button>
+      }
+    </mat-menu>
+
+    <button
+      type="button"
+      class="search__select"
+      [class.search__select--set]="sort() !== null"
+      [matMenuTriggerFor]="sortMenu"
+    >
+      <span>{{ sortLabel() }}</span>
+      <mat-icon>expand_more</mat-icon>
+    </button>
+    <mat-menu #sortMenu="matMenu">
+      <button mat-menu-item type="button" (click)="sort.set(null)">No sort</button>
+      @for (option of sortOptions; track option.value) {
+        <button mat-menu-item type="button" (click)="sort.set(option.value)">
+          {{ option.label }}
+        </button>
+      }
+    </mat-menu>
+  </div>
+</form>

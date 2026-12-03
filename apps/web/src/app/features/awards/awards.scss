@@ -1,0 +1,58 @@
+.intro,
+.winners {
+  background: var(--sc-canvas);
+}
+
+.intro__inner {
+  padding-block: clamp(3rem, 7vw, 5rem) clamp(2rem, 5vw, 3rem);
+}
+
+.intro__title {
+  max-width: 44rem;
+}
+
+.intro__lead {
+  max-width: 38rem;
+}
+
+.winners__inner {
+  padding-block: clamp(2rem, 5vw, 3.5rem) clamp(3rem, 7vw, 5rem);
+}
+
+.winners__group + .winners__group {
+  margin-top: clamp(3rem, 7vw, 5rem);
+}
+
+.winners__blurb {
+  margin-top: -0.5rem;
+  margin-bottom: 2rem;
+}
+
+// `auto-fill` rather than a fixed four, so nine provinces wrap to two rows on
+// a wide screen and to one column on a phone without a breakpoint for each
+// step in between.
+.winners__grid {
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+}
+
+.winners__featured {
+  margin-top: clamp(2.5rem, 6vw, 4rem);
+}
+
+.winners__notice {
+  margin: 0;
+  padding: 2.5rem;
+  border: 1px solid var(--sc-line);
+  border-radius: var(--sc-radius-md);
+  background: var(--sc-surface);
+  color: var(--sc-body);
+  font: var(--mat-sys-body-large);
+  text-align: center;
+}
+
+.winners__notice--error {
+  border-color: var(--sc-danger);
+  color: var(--sc-danger);
+}

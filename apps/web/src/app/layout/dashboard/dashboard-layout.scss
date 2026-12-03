@@ -1,0 +1,121 @@
+:host {
+  display: block;
+}
+
+.shell {
+  display: flex;
+  min-height: 100vh;
+  background: var(--sc-canvas);
+}
+
+// ---------------------------------------------------------------------------
+// Routed page and footer
+// ---------------------------------------------------------------------------
+
+// The column beside the sidenav, holding the routed page and the footer.
+// `.content` takes the stretch so the footer sits at the bottom of a short
+// page such as a legal notice rather than half way up the viewport.
+//
+// No padding here on purpose: each routed page brings its own, and the legal
+// pages are shared with the public site where they already carry the site
+// gutter. Padding in both places gave them a 10rem gap above the footer.
+.main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+// ---------------------------------------------------------------------------
+// Narrow screens: top bar and drawer
+// ---------------------------------------------------------------------------
+
+// The sidenav's own colour, so the bar reads as the same chrome folded up
+// rather than a second header. Sticky, because on a long pillar tab the menu
+// is otherwise a scroll back to the top away.
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 3.5rem;
+  padding: 0.375rem 1rem 0.375rem 0.5rem;
+  background: var(--sc-footer-bottom);
+}
+
+// 3rem square, so the target is comfortably over the 44px a thumb needs.
+.topbar__menu {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--sc-footer-ink);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--sc-on-band-fill);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--sc-footer-ink);
+    outline-offset: -2px;
+  }
+}
+
+.topbar__brand {
+  display: flex;
+  align-items: center;
+
+  &:focus-visible {
+    outline: 2px solid var(--sc-footer-ink);
+    outline-offset: 4px;
+    border-radius: 0.25rem;
+  }
+}
+
+.topbar__logo {
+  display: block;
+  height: 1.75rem;
+  width: auto;
+}
+
+// Faded rather than added and removed, so it can go out with the drawer.
+// `visibility` waits for the fade before it hides, or the closing drawer
+// would slide over a page that had already snapped back to full brightness.
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: rgb(0 0 0 / 45%);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 200ms ease,
+    visibility 0s linear 200ms;
+}
+
+.backdrop--visible {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 200ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .backdrop,
+  .backdrop--visible {
+    transition: none;
+  }
+}

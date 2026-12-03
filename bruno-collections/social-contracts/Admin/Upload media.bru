@@ -1,0 +1,42 @@
+meta {
+  name: Upload media
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/admin/media
+  body: multipartForm
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:multipart-form {
+  file: @file()
+  folder: covers
+  visibility: public
+  ~altText: Kouga municipal offices
+}
+
+assert {
+  res.status: eq 201
+}
+
+docs {
+  puts a file in the bucket and writes the media_asset row
+  that names it. admin only.
+
+  folder is one of covers, publications, banners, logos,
+  pages, imports, invoices, and visibility is public or
+  private, defaulting to private.
+
+  a public file is served unsigned from S3_PUBLIC_BASE_URL and
+  cached for a year; a private one only ever through a signed
+  URL. the response carries the URL, never the storage key.
+
+  pick a file for the `file` field before sending. pdf, png,
+  jpg, webp, gif, csv and xlsx, up to 25MB.
+}

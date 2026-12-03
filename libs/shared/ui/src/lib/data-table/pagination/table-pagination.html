@@ -1,0 +1,39 @@
+<div class="pagination">
+  @if (pageSizeOptions().length > 0) {
+    <label class="pagination__size">
+      <span>Rows per page</span>
+      <select
+        class="pagination__select"
+        [value]="pageSize()"
+        (change)="resize($any($event.target).value)"
+      >
+        @for (option of pageSizeOptions(); track option) {
+          <option [value]="option">{{ option }}</option>
+        }
+      </select>
+    </label>
+  }
+
+  <nav class="pagination__pages" [attr.aria-label]="label() + ' pages'">
+    <ul>
+      @for (slot of slots(); track $index) {
+        <li>
+          @if (slot === 'gap') {
+            <span class="pagination__gap" aria-hidden="true">...</span>
+          } @else {
+            <button
+              type="button"
+              class="pagination__page"
+              [class.pagination__page--current]="slot === page()"
+              [attr.aria-current]="slot === page() ? 'page' : null"
+              [attr.aria-label]="'Page ' + slot"
+              (click)="go(slot)"
+            >
+              {{ slot }}
+            </button>
+          }
+        </li>
+      }
+    </ul>
+  </nav>
+</div>

@@ -1,0 +1,31 @@
+meta {
+  name: List enquiries
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/admin/enquiries
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+params:query {
+  ~status: new,read
+  ~search: research
+  ~page: 1
+  ~pageSize: 25
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  the contact queue. admin only. archived enquiries
+  are hidden unless you ask for them by status.
+}

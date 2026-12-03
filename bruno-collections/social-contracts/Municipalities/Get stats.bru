@@ -1,0 +1,26 @@
+meta {
+  name: Get stats
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/municipalities/CPT/stats
+  body: none
+  auth: none
+}
+
+params:query {
+  ~year: 2024/25
+}
+
+assert {
+  res.status: eq 200
+  res.body.access: eq preview
+}
+
+docs {
+  the overview payload. anonymous gets `access: preview` with
+  the paid sections null. send a bearer token to get
+  `access: full` with pillars, trend, tiles and peers.
+}

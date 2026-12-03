@@ -1,0 +1,70 @@
+:host {
+  display: block;
+  background: var(--sc-canvas);
+}
+
+.links {
+  display: grid;
+  gap: 2.5rem;
+  // One equal column per card, however many there are, so a band of two does
+  // not leave an empty third column the width of a card.
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  padding-block: clamp(3rem, 7vw, 5rem);
+}
+
+.link {
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+  text-align: center;
+}
+
+.link__icon {
+  display: grid;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  margin-bottom: 0.5rem;
+  border-radius: 50%;
+  background: var(--sc-blue-100);
+  color: var(--sc-blue-600);
+
+  .mat-icon {
+    width: 1.5rem;
+    height: 1.5rem;
+    font-size: 1.5rem;
+  }
+}
+
+.link__title {
+  margin: 0;
+  color: var(--sc-ink);
+  font: var(--mat-sys-headline-small);
+  font-weight: 500;
+}
+
+.link__body {
+  margin: 0 0 0.5rem;
+  max-width: 22rem;
+  color: var(--sc-body);
+  font: var(--mat-sys-body-large);
+}
+
+@media (max-width: 60rem) {
+  .links {
+    grid-auto-flow: row;
+    grid-template-columns: 1fr;
+    gap: 3rem;
+  }
+}
+
+// The button variant has to be talked back into looking like the anchor beside
+// it: a `<button>` brings its own background, border, padding and font.
+.link__button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}

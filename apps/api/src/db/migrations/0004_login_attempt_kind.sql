@@ -1,0 +1,1 @@
+ALTER TABLE "auth_login_attempt" ADD COLUMN "kind" varchar(20) DEFAULT 'login' NOT NULL;

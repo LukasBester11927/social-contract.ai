@@ -1,0 +1,28 @@
+<main class="content">
+  <header class="page-header">
+    <div class="page-header__text">
+      <h1 class="page-header__title">Publications</h1>
+      <p class="page-header__lead">
+        Reports, briefs and datasets from the Social Contract Index, by category.
+      </p>
+    </div>
+  </header>
+
+  <ul class="categories" aria-label="Publication categories">
+    @for (item of categories; track item.code) {
+      <li>
+        <button
+          type="button"
+          class="categories__item"
+          [class.categories__item--active]="category() === item.code"
+          [attr.aria-pressed]="category() === item.code"
+          (click)="select(item.code)"
+        >
+          {{ item.name }}
+        </button>
+      </li>
+    }
+  </ul>
+
+  <sc-coming-soon icon="library_books" [title]="title()" [body]="body()" />
+</main>

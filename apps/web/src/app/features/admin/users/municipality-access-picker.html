@@ -1,0 +1,91 @@
+<div class="picker">
+  <div class="picker__head">
+    <span class="sc-label" id="municipality-access-label">Municipality access</span>
+    <span class="picker__count" aria-live="polite"> {{ count() }} selected </span>
+  </div>
+
+  @if (overridden()) {
+    <p class="picker__note" role="note">
+      <mat-icon aria-hidden="true">info_outline</mat-icon>
+      <span>
+        Admins open every municipality whatever is ticked here. What you choose is kept
+        and takes effect if the account is ever changed back to a user.
+      </span>
+    </p>
+  }
+
+  @if (errorMessage(); as message) {
+    <p class="sc-error" role="alert">{{ message }}</p>
+  } @else {
+    <div class="picker__search">
+      <mat-icon class="picker__search-icon" aria-hidden="true">search</mat-icon>
+      <label class="sc-visually-hidden" for="municipality-search">
+        Search municipalities
+      </label>
+      <input
+        id="municipality-search"
+        class="sc-input picker__search-input"
+        type="search"
+        placeholder="Search by name or code"
+        [value]="search()"
+        (input)="search.set($any($event.target).value)"
+      />
+    </div>
+
+    @if (isLoading() && visible().length === 0) {
+      <p class="picker__note picker__note--plain" role="status">
+        Loading municipalities...
+      </p>
+    } @else if (visible().length === 0) {
+      <p class="picker__note picker__note--plain" role="status">
+        No municipality matches that search.
+      </p>
+    } @else {
+      <div class="picker__bulk">
+        <label class="sc-checkbox picker__bulk-all">
+          <input
+            type="checkbox"
+            [checked]="allVisibleChosen()"
+            (change)="toggleVisible()"
+          />
+          <span>{{ search() ? 'Select these results' : 'Select all' }}</span>
+        </label>
+
+        <button
+          type="button"
+          class="picker__clear"
+          [disabled]="count() === 0"
+          (click)="clear()"
+        >
+          Clear all
+        </button>
+      </div>
+
+      <ul class="picker__list" role="group" aria-labelledby="municipality-access-label">
+        @for (option of visible(); track option.code) {
+          <li class="picker__row">
+            <label class="sc-checkbox">
+              <input
+                type="checkbox"
+                [checked]="isChosen(option.code)"
+                (change)="toggle(option.code)"
+              />
+              <span class="picker__name">
+                {{ option.name }}
+                <small
+                  >{{ option.code }} &middot; {{ option.provinceAbbreviation }}</small
+                >
+              </span>
+            </label>
+          </li>
+        }
+      </ul>
+    }
+
+    @if (count() === 0) {
+      <p class="picker__note picker__note--plain">
+        With none ticked they will sign in to an empty dashboard.
+      </p>
+    }
+  }
+</div>

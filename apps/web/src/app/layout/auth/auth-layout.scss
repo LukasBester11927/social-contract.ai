@@ -1,0 +1,60 @@
+:host {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 100dvh;
+  background: var(--sc-surface);
+}
+
+// The left half is its own column: the form centred in the space above a
+// footer pinned to the bottom. `1fr auto` does that without the footer
+// participating in the centring, so the form sits on the optical centre of
+// the pane rather than the centre of what is left over.
+.auth-layout__pane {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  padding: clamp(1.5rem, 4vw, 3rem);
+  outline: none;
+}
+
+.auth-layout__form {
+  display: grid;
+  align-content: center;
+  justify-items: stretch;
+  width: 100%;
+  max-width: 31rem;
+  margin-inline: auto;
+  padding-block: 2rem;
+}
+
+.auth-layout__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+// The footer logo is half the size of the header's, so it reads as a
+// signature rather than as a second piece of branding competing with the mark
+// above the form.
+.auth-layout__brand ::ng-deep .brand__logo {
+  height: 1.25rem;
+}
+
+.auth-layout__copyright {
+  margin: 0;
+  color: var(--sc-subtle);
+  font: var(--mat-sys-body-small);
+}
+
+// One column below 60rem, and the showcase goes rather than stacking. See the
+// component docblock.
+@media (max-width: 60rem) {
+  :host {
+    grid-template-columns: 1fr;
+  }
+
+  .auth-layout__showcase {
+    display: none;
+  }
+}

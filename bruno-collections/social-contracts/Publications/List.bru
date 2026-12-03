@@ -1,0 +1,33 @@
+meta {
+  name: List
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/publications?page=1&pageSize=25
+  body: none
+  auth: none
+}
+
+params:query {
+  page: 1
+  pageSize: 25
+  ~search: audit
+  ~type: report,brief
+  ~scope: kouga-local-municipality
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  the report library. anonymous callers get `canDownload:
+  false` on every card, paywalled or not. send a bearer token
+  and a free document unlocks, along with anything that user
+  holds an entitlement to.
+
+  no storage key is ever in the payload. the file comes from
+  Download below.
+}

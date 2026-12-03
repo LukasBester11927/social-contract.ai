@@ -1,0 +1,165 @@
+// Same ground as the verify screen it follows: full viewport, dot grid, one
+// centred column, and the signature footer from the auth layout.
+.onboarding {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  min-height: 100dvh;
+  padding: clamp(1.5rem, 4vw, 3rem);
+  background-color: var(--sc-surface);
+  background-image: radial-gradient(var(--sc-line) 1px, transparent 1px);
+  background-size: 2rem 2rem;
+}
+
+.onboarding__main {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  padding-block: 2rem;
+  outline: none;
+}
+
+.onboarding__form {
+  display: grid;
+  gap: 1.25rem;
+  justify-items: stretch;
+  width: 100%;
+  max-width: 31rem;
+}
+
+.onboarding__mark {
+  display: block;
+  width: 2.25rem;
+  height: auto;
+  justify-self: center;
+  margin-bottom: 0.5rem;
+}
+
+.onboarding__heading {
+  margin: 0 0 0.75rem;
+  color: var(--sc-ink);
+  font: var(--mat-sys-headline-small);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-align: center;
+  // Two roughly equal lines, as drawn, without a hard break in the markup that
+  // a translation would be stuck with.
+  text-wrap: balance;
+}
+
+// Two by two, wrapping to one column on a narrow screen.
+.audience {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 0.75rem;
+}
+
+.audience__option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 3.5rem;
+  padding: 0 1.125rem;
+  border: 1px solid transparent;
+  border-radius: var(--sc-radius-sm);
+  background: var(--sc-surface-muted);
+  color: var(--sc-ink);
+  font: var(--mat-sys-body-large);
+  text-align: start;
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--sc-blue-200);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--sc-blue-600);
+    outline-offset: 2px;
+  }
+}
+
+.audience__option--chosen {
+  border-color: var(--sc-blue-600);
+  background: var(--sc-blue-050);
+}
+
+// The dial is drawn rather than a native radio so the ring and the fill can be
+// sized to the card. `box-shadow` makes the inner dot, which keeps the element
+// to one box and avoids a pseudo-element that has to be positioned.
+.audience__dial {
+  width: 1.125rem;
+  height: 1.125rem;
+  flex: none;
+  border: 1px solid var(--sc-subtle);
+  border-radius: var(--sc-radius-pill);
+  background: var(--sc-surface);
+}
+
+.audience__option--chosen .audience__dial {
+  border-color: var(--sc-blue-600);
+  background: var(--sc-blue-600);
+  box-shadow: inset 0 0 0 3px var(--sc-surface);
+}
+
+// A native select, restyled rather than replaced: it gets the platform's own
+// picker, which on a phone is a far better control than anything built here,
+// and it is keyboard accessible without any work.
+.onboarding__select {
+  appearance: none;
+  padding-right: 3rem;
+  // The chevron, as a data URI so the control needs no extra element and no
+  // network request. Stroke colour is baked in because a background image
+  // cannot read `currentColor`.
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b7488' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 1rem center;
+  background-size: 1.25rem;
+  cursor: pointer;
+}
+
+// A select showing its disabled placeholder should read like a placeholder,
+// not like an answer.
+.onboarding__select--empty {
+  color: var(--sc-subtle);
+}
+
+.onboarding__failure {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border-radius: var(--sc-radius-sm);
+  background: var(--sc-tint-red);
+  color: var(--sc-danger);
+  font: var(--mat-sys-body-medium);
+}
+
+.onboarding__done {
+  width: 100%;
+  min-height: 3.25rem;
+  margin-top: 0.5rem;
+  border-radius: var(--sc-radius-sm);
+  font: var(--mat-sys-title-small);
+  font-weight: 500;
+
+  &[disabled] {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+.onboarding__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.onboarding__brand ::ng-deep .brand__logo {
+  height: 1.25rem;
+}
+
+.onboarding__copyright {
+  margin: 0;
+  color: var(--sc-subtle);
+  font: var(--mat-sys-body-small);
+}

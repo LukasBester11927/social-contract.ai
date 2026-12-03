@@ -1,0 +1,34 @@
+<section class="plate" aria-labelledby="featured-heading">
+  <sc-arc-field class="plate__arcs" />
+  <span class="plate__watermark" aria-hidden="true">{{ watermark() }}</span>
+
+  <div class="plate__inner">
+    <span class="plate__trophy" aria-hidden="true">
+      <mat-icon>emoji_events</mat-icon>
+    </span>
+
+    <p class="plate__eyebrow" id="featured-heading">{{ heading() }}</p>
+    <h3 class="plate__name">{{ winner().municipality.name }}</h3>
+
+    <ul class="plate__facts">
+      @for (fact of facts(); track fact) {
+        <li>{{ fact }}</li>
+      }
+    </ul>
+
+    @if (winner().citation; as citation) {
+      <p class="plate__citation">{{ citation }}</p>
+    }
+
+    <div class="plate__actions">
+      <a class="sc-btn sc-btn--on-band" [routerLink]="access().path">
+        <mat-icon aria-hidden="true">lock_open</mat-icon>
+        <span>{{ access().label }}</span>
+      </a>
+      <a class="sc-btn sc-btn--on-band-soft" [routerLink]="profilePath()">
+        <span>Preview</span>
+        <mat-icon aria-hidden="true">call_made</mat-icon>
+      </a>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,42 @@
+<nav class="pager" aria-label="Publication pages">
+  <button
+    type="button"
+    class="pager__step"
+    [disabled]="!hasPrevious()"
+    (click)="go(page() - 1)"
+  >
+    <mat-icon aria-hidden="true">arrow_back</mat-icon>
+    <span>Previous</span>
+  </button>
+
+  <ul class="pager__pages">
+    @for (slot of slots(); track $index) {
+      <li>
+        @if (slot === 'gap') {
+          <span class="pager__gap" aria-hidden="true">...</span>
+        } @else {
+          <button
+            type="button"
+            class="pager__page"
+            [class.pager__page--current]="slot === page()"
+            [attr.aria-current]="slot === page() ? 'page' : null"
+            [attr.aria-label]="'Page ' + slot"
+            (click)="go(slot)"
+          >
+            {{ slot }}
+          </button>
+        }
+      </li>
+    }
+  </ul>
+
+  <button
+    type="button"
+    class="pager__step"
+    [disabled]="!hasNext()"
+    (click)="go(page() + 1)"
+  >
+    <span>Next</span>
+    <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+  </button>
+</nav>

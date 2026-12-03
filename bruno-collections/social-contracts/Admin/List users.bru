@@ -1,0 +1,36 @@
+meta {
+  name: List users
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/admin/users?status=active
+  body: none
+  auth: bearer
+}
+
+params:query {
+  status: active
+  ~role: user,admin
+  ~search: nomsa
+  ~page: 1
+  ~pageSize: 25
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  the user directory, newest first. admin only.
+
+  filters: role (comma separated), status (active or
+  disabled) and search, which matches an address or a display
+  name. paging is the same { items, meta } shape as every
+  other list in this collection.
+}

@@ -1,0 +1,78 @@
+.intro {
+  background: var(--sc-canvas);
+}
+
+.browse {
+  background: var(--sc-surface);
+}
+
+.intro__inner {
+  padding-block: clamp(3rem, 7vw, 5rem) clamp(3.5rem, 8vw, 6rem);
+}
+
+.intro__title {
+  max-width: 40rem;
+}
+
+.intro__lead {
+  max-width: 42rem;
+}
+
+.browse__inner {
+  padding-block: clamp(3rem, 7vw, 5rem) clamp(3.5rem, 8vw, 6rem);
+}
+
+#browse-heading {
+  margin-bottom: clamp(2rem, 5vw, 3rem);
+}
+
+// The rail is a fixed measure and the results take what is left, rather than a
+// fraction each: a two-word category should not widen the search box.
+.browse__grid {
+  display: grid;
+  gap: 2.5rem 4rem;
+  grid-template-columns: 17rem minmax(0, 1fr);
+  align-items: start;
+}
+
+.browse__rail {
+  position: sticky;
+  top: 6rem;
+}
+
+.browse__list {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.browse__pager {
+  display: block;
+  margin-top: clamp(2rem, 5vw, 3rem);
+}
+
+.browse__notice {
+  margin: 0;
+  padding: 2.5rem;
+  border: 1px solid var(--sc-line);
+  border-radius: var(--sc-radius-md);
+  color: var(--sc-body);
+  font: var(--mat-sys-body-large);
+  text-align: center;
+}
+
+.browse__notice--error {
+  border-color: var(--sc-danger);
+  color: var(--sc-danger);
+}
+
+@media (max-width: 60rem) {
+  .browse__grid {
+    grid-template-columns: 1fr;
+  }
+
+  // Sticky is worth having beside a long list and only gets in the way once
+  // the rail sits above one.
+  .browse__rail {
+    position: static;
+  }
+}

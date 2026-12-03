@@ -1,0 +1,212 @@
+<div class="filters">
+  <div class="filters__search">
+    <mat-icon class="filters__search-icon" aria-hidden="true">search</mat-icon>
+    <label class="sc-visually-hidden" for="invitation-search">Search invitations</label>
+    <input
+      id="invitation-search"
+      class="sc-input filters__search-input"
+      type="search"
+      placeholder="Search by email"
+      [value]="searchDraft()"
+      (input)="searchDraft.set($any($event.target).value)"
+    />
+  </div>
+
+  <div class="filters__select">
+    <label class="sc-visually-hidden" for="invitation-role">Filter by role</label>
+    <select
+      id="invitation-role"
+      class="sc-input"
+      [value]="filter().role ?? ''"
+      (change)="selectRole($any($event.target).value)"
+    >
+      <option value="">All roles</option>
+      @for (role of roles; track role) {
+        <option [value]="role">{{ roleLabels[role] }}</option>
+      }
+    </select>
+    <mat-icon class="filters__chevron" aria-hidden="true">expand_more</mat-icon>
+  </div>
+
+  <div class="filters__select">
+    <label class="sc-visually-hidden" for="invitation-status">Filter by status</label>
+    <select
+      id="invitation-status"
+      class="sc-input"
+      [value]="filter().status ?? ''"
+      (change)="selectStatus($any($event.target).value)"
+    >
+      <option value="">All statuses</option>
+      @for (status of statuses; track status) {
+        <option [value]="status">{{ statusLabels[status] }}</option>
+      }
+    </select>
+    <mat-icon class="filters__chevron" aria-hidden="true">expand_more</mat-icon>
+  </div>
+</div>
+
+@if (actionError()) {
+  <p class="sc-error" role="alert">{{ actionError() }}</p>
+}
+
+@if (actionNotice()) {
+  <p class="users__notice" role="status">{{ actionNotice() }}</p>
+}
+
+@if (errorMessage(); as message) {
+  <p class="sc-error" role="alert">{{ message }}</p>
+} @else if (isLoading() && items().length === 0) {
+  <p class="table-note" role="status">Loading invitations...</p>
+} @else if (items().length === 0) {
+  <p class="table-note" role="status">
+    @if (filter().page > 1) {
+      <!-- Past the last page, which happens when invitations are accepted
+           elsewhere while this one is open. "Everybody has accepted" would
+           be untrue, with no pager left to find the rest. -->
+      There is nothing on this page.
+      <button type="button" class="table-note__link" (click)="goToPage(1)">
+        Go to the first page
+      </button>
+    } @else if (isFiltered()) {
+      No invitations match these filters.
+    } @else {
+      No outstanding invitations. Everybody who was invited has accepted.
+    }
+  </p>
+} @else {
+  <div class="table-wrap">
+    <table class="table">
+      <caption class="sc-visually-hidden">
+        Invitations not yet accepted, pending first
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col">Invitee</th>
+          <th scope="col">Role</th>
+          <th scope="col">Municipalities</th>
+          <th scope="col">Status</th>
+          <th scope="col">Last sent</th>
+          <th scope="col">Expires</th>
+          <th scope="col">Invited by</th>
+          <th scope="col"><span class="sc-visually-hidden">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (invitation of items(); track invitation.id) {
+          <tr [class.table__row--lapsed]="invitation.status !== 'pending'">
+            <th scope="row" class="table__invitee">{{ invitation.email }}</th>
+
+            <td>
+              <span class="pill pill--role">{{ roleLabels[invitation.role] }}</span>
+            </td>
+
+            <td class="table__access">
+              @if (invitation.hasEveryMunicipality) {
+                <span class="table__access-all">All</span>
+              } @else if (invitation.municipalities.length === 0) {
+                <span class="table__access-none">None</span>
+              } @else {
+                <span [matTooltip]="municipalityNames(invitation)">
+                  {{ invitation.municipalities.length }}
+                </span>
+              }
+            </td>
+
+            <td>
+              @switch (invitation.status) {
+                @case ('pending') {
+                  <span class="pill pill--invited">Pending</span>
+                }
+                @case ('expired') {
+                  <span class="pill pill--pending">Expired</span>
+                }
+                @case ('revoked') {
+                  <span
+                    class="pill pill--suspended"
+                    [matTooltip]="
+                      'Revoked ' + (invitation.revokedAt | date: 'd MMM y, HH:mm')
+                    "
+                  >
+                    Revoked
+                  </span>
+                }
+              }
+            </td>
+
+            <td class="table__date">
+              <span
+                [matTooltip]="
+                  invitation.lastSentAt !== invitation.createdAt
+                    ? 'First sent ' + (invitation.createdAt | date: 'd MMM y')
+                    : ''
+                "
+              >
+                {{ invitation.lastSentAt | date: 'd MMM y' }}
+              </span>
+            </td>
+
+            <td class="table__date">
+              @if (invitation.status === 'revoked') {
+                <span class="table__muted">Revoked</span>
+              } @else {
+                {{ invitation.expiresAt | date: 'd MMM y' }}
+              }
+            </td>
+
+            <td class="table__inviter">{{ invitation.invitedBy ?? 'Unknown' }}</td>
+
+            <td class="table__actions">
+              <button
+                type="button"
+                class="table__action"
+                [disabled]="pendingId() !== null"
+                [matTooltip]="
+                  invitation.status === 'revoked'
+                    ? 'Reinstate and resend'
+                    : 'Resend with a new link'
+                "
+                (click)="resend(invitation)"
+              >
+                <mat-icon aria-hidden="true">forward_to_inbox</mat-icon>
+                <span class="sc-visually-hidden">
+                  Resend the invitation to {{ invitation.email }}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                class="table__action table__action--danger"
+                [disabled]="invitation.status !== 'pending' || pendingId() !== null"
+                [matTooltip]="
+                  invitation.status === 'pending'
+                    ? 'Revoke'
+                    : 'Only a pending invitation can be revoked'
+                "
+                (click)="revoke(invitation)"
+              >
+                <mat-icon aria-hidden="true">link_off</mat-icon>
+                <span class="sc-visually-hidden">
+                  Revoke the invitation to {{ invitation.email }}
+                </span>
+              </button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  @if (meta(); as page) {
+    <p class="table-note table-note--count">
+      {{ page.totalItems }} {{ page.totalItems === 1 ? 'invitation' : 'invitations' }}
+    </p>
+
+    @if (showsPager()) {
+      <sc-pager
+        [page]="page.page"
+        [totalPages]="page.totalPages"
+        (pageChange)="goToPage($event)"
+      />
+    }
+  }
+}

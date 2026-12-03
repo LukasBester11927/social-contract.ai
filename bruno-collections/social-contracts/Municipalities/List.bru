@@ -1,0 +1,33 @@
+meta {
+  name: List
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/municipalities?page=1&pageSize=25&sort=name_asc
+  body: none
+  auth: none
+}
+
+params:query {
+  page: 1
+  pageSize: 25
+  sort: name_asc
+  ~search: cape
+  ~province: WC,EC
+  ~type: metro
+  ~band: strong
+  ~year: 2024/25
+  ~codes: CPT,BUF
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  the card query. every filter is optional. `period` in the
+  response echoes which reporting period the scores came from,
+  and is null before the first import.
+}

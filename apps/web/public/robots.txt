@@ -1,0 +1,9 @@
+# Everything is open to crawling. Private and sign-in pages are kept out of
+# results by a noindex tag instead (apps/web/src/app/core/seo.ts), which a Disallow here
+# would stop a crawler from ever reading.
+#
+# The Sitemap line is appended to the production build by
+# infra/scripts/deploy-web.sh, which is the first place the API hostname is
+# known.
+User-agent: *
+Allow: /

@@ -1,0 +1,113 @@
+:host {
+  display: block;
+  position: relative;
+}
+
+.dialog__close {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--sc-radius-pill);
+  background: var(--sc-surface-muted);
+  color: var(--sc-body);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--sc-blue-050);
+    color: var(--sc-blue-700);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--sc-blue-600);
+    outline-offset: 2px;
+  }
+}
+
+// Clear of the close button in the corner, which sits over the title's line.
+.dialog__title {
+  margin: 0 0 0.5rem;
+  padding-inline-end: 2.75rem;
+  color: var(--sc-ink);
+  font-size: clamp(1.25rem, 2.5vw, 1.5rem);
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.dialog__intro {
+  margin: 0 0 1.25rem;
+  color: var(--sc-body);
+  font: var(--mat-sys-body-medium);
+}
+
+.dialog__status {
+  margin: 0 0 1.25rem;
+  padding: 1rem;
+  border-radius: var(--sc-radius-md);
+  background: var(--sc-surface-muted);
+  color: var(--sc-body);
+  font: var(--mat-sys-body-medium);
+  text-align: center;
+}
+
+.pillars {
+  display: flex;
+  flex-direction: column;
+  margin: 0 0 1.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.pillars__item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.875rem;
+  padding-block: 0.875rem;
+
+  & + & {
+    border-top: 1px solid var(--sc-line);
+  }
+}
+
+.pillars__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--sc-radius-pill);
+  background: var(--sc-blue-050);
+  color: var(--sc-blue-700);
+
+  .mat-icon {
+    width: 1.25rem;
+    height: 1.25rem;
+    font-size: 1.25rem;
+  }
+}
+
+.pillars__text {
+  min-width: 0;
+}
+
+.pillars__name {
+  margin: 0 0 0.125rem;
+  color: var(--sc-ink);
+  font: var(--mat-sys-title-small);
+}
+
+.pillars__description {
+  margin: 0;
+  color: var(--sc-body);
+  font: var(--mat-sys-body-medium);
+}
+
+.dialog__footer {
+  display: flex;
+  justify-content: flex-end;
+}

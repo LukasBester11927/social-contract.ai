@@ -1,0 +1,48 @@
+// A rule rather than a filled band. The dashboard is already a page of cards
+// on a tinted canvas, and a second block of colour at the bottom reads as
+// another card rather than as the end of the page.
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  flex-wrap: wrap;
+  padding: 1.25rem clamp(1.5rem, 3vw, 3rem);
+  border-top: 1px solid var(--sc-line);
+  color: var(--sc-subtle);
+  font: var(--mat-sys-body-small);
+
+  // The same 1rem gutter as the page above it on a phone.
+  @media (max-width: 40rem) {
+    padding-inline: 1rem;
+  }
+}
+
+.footer__legal {
+  margin: 0;
+}
+
+.footer__list {
+  display: flex;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.footer__link {
+  color: inherit;
+  text-decoration: none;
+
+  &:hover {
+    color: var(--sc-blue-700);
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--sc-blue-600);
+    outline-offset: 2px;
+    border-radius: var(--sc-radius-sm);
+  }
+}

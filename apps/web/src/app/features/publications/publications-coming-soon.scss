@@ -1,0 +1,47 @@
+.intro {
+  background: var(--sc-canvas);
+}
+
+.soon {
+  background: var(--sc-surface);
+}
+
+.intro__inner {
+  padding-block: clamp(3rem, 7vw, 5rem) clamp(3.5rem, 8vw, 6rem);
+}
+
+.intro__title {
+  max-width: 40rem;
+}
+
+.intro__lead {
+  max-width: 42rem;
+}
+
+.soon__inner {
+  padding-block: clamp(3rem, 7vw, 5rem) clamp(3.5rem, 8vw, 6rem);
+}
+
+// The same measure and border as the "no publications match that" notice the
+// real library shows, so the two pages read as one surface in one state.
+.soon__card {
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  max-width: 38rem;
+  margin-inline: auto;
+  padding: clamp(2rem, 5vw, 3rem);
+  border: 1px solid var(--sc-line);
+  border-radius: var(--sc-radius-md);
+  text-align: center;
+}
+
+.soon__title {
+  margin: 0;
+}
+
+.soon__body {
+  margin: 0;
+  color: var(--sc-body);
+  font: var(--mat-sys-body-large);
+}

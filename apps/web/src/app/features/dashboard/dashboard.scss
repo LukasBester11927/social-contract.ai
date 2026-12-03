@@ -1,0 +1,179 @@
+@use 'styles/tabs';
+
+// A flex child of the shell's routed column, like every other screen under
+// `DashboardLayout`. The sidebar's rules live in
+// `layout/dashboard/dashboard-sidebar/dashboard-sidebar.scss` and the layout
+// the two sit in is `layout/dashboard/dashboard-layout.scss`.
+:host {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
+
+// ---------------------------------------------------------------------------
+// Content
+// ---------------------------------------------------------------------------
+
+.content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding: 2rem clamp(1.5rem, 3vw, 3rem) 3rem;
+
+  // A phone has no width to spare for a 1.5rem gutter either side of cards
+  // that bring their own padding, so the gutter matches the site's 1rem.
+  @media (max-width: 40rem) {
+    gap: 1.25rem;
+    padding: 1.25rem 1rem 2rem;
+  }
+}
+
+.overview-header {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+}
+
+// No minimum width, so on a phone the name stays beside its own score ring
+// rather than wrapping a line below it. A long name breaks instead.
+//
+// The basis is what sends the website button to a line of its own on a
+// phone. Without it the name gave the button its room and "City of Cape
+// Town" stood one word to a line.
+.overview-header__identity {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+.overview-header__name {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font: var(--mat-sys-headline-small);
+  color: var(--sc-ink);
+}
+
+.overview-header__place {
+  margin: 0.125rem 0 0.5rem;
+  color: var(--sc-body);
+}
+
+.overview-header__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: var(--sc-radius-pill);
+  background: var(--sc-surface-muted);
+  color: var(--sc-body);
+  font: var(--mat-sys-label-medium);
+}
+
+.overview-header__dot {
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 50%;
+  background: var(--sc-subtle);
+}
+
+.overview-header__actions {
+  display: flex;
+  flex: none;
+  gap: 0.75rem;
+}
+
+// ---------------------------------------------------------------------------
+// Tabs
+// ---------------------------------------------------------------------------
+
+@include tabs.segmented;
+
+// Only drawn on a narrow screen, below.
+.tabs-select {
+  display: none;
+}
+
+// Ten tabs wrap into a block three or four pills deep on a narrow screen,
+// which pushes the page they open below the fold and reads as a grid of
+// buttons rather than one row of sections. A swipeable strip of cards came
+// next and hid nine of the ten at any moment, so a phone gets a dropdown
+// instead: one line, the open section named on it, and the whole list a tap
+// away in the platform's own picker.
+@media (max-width: 60rem) {
+  .tabs {
+    display: none;
+  }
+
+  .tabs-select {
+    display: block;
+    position: relative;
+
+    // The browser's own arrow is suppressed so the chevron below can sit
+    // where the admin filters put theirs. Without this the field draws two.
+    select {
+      appearance: none;
+      padding-inline-end: 2.75rem;
+      font: var(--mat-sys-label-large);
+      font-weight: 500;
+      border-color: var(--sc-line);
+      cursor: pointer;
+
+      // Restated because the rule above outweighs `.sc-input:focus`, which
+      // would otherwise lose its blue edge to the resting border.
+      &:focus {
+        border-color: var(--sc-blue-400);
+      }
+    }
+  }
+
+  .tabs-select__chevron {
+    position: absolute;
+    inset-inline-end: 1rem;
+    top: 50%;
+    width: 1.25rem;
+    height: 1.25rem;
+    color: var(--sc-ink);
+    font-size: 1.25rem;
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+}
+
+// Stands in for the whole page when the stats could not be read, which for
+// this screen is usually a municipality the account has not been assigned:
+// the demarcation code is in the URL and nothing stops it being edited.
+.access-denied {
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+  max-width: 34rem;
+  margin: 4rem auto;
+  padding: 2.5rem 1.5rem;
+  border: 1px solid var(--sc-border);
+  border-radius: var(--sc-radius-lg, var(--sc-radius-sm));
+  background: var(--sc-surface);
+  text-align: center;
+}
+
+.access-denied__icon {
+  width: 2.5rem;
+  height: 2.5rem;
+  color: var(--sc-subtle);
+  font-size: 2.5rem;
+}
+
+.access-denied__title {
+  margin: 0;
+  color: var(--sc-ink);
+  font: var(--mat-sys-headline-small);
+  font-weight: 600;
+}
+
+.access-denied__body {
+  margin: 0 0 0.75rem;
+  color: var(--sc-body);
+  font: var(--mat-sys-body-medium);
+  line-height: 1.6;
+}

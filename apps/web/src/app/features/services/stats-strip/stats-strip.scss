@@ -1,0 +1,55 @@
+:host {
+  display: block;
+  background: var(--sc-surface);
+}
+
+.stats {
+  display: grid;
+  gap: 2.5rem 2rem;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding-block: clamp(2rem, 5vw, 3.5rem) clamp(3.5rem, 8vw, 6rem);
+}
+
+.stat {
+  display: grid;
+  gap: 0.5rem;
+  align-content: start;
+}
+
+// Two of the four values are words, not numbers, so the size has to survive
+// "AI-Driven" in a quarter of the measure. `vw` in the clamp is what keeps it
+// from overflowing its column between the two breakpoints.
+.stat__value {
+  margin: 0 0 0.5rem;
+  color: var(--sc-blue-600);
+  font-size: clamp(2rem, 3.6vw, 3.25rem);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.stat__label {
+  margin: 0;
+  color: var(--sc-ink);
+  font: var(--mat-sys-title-medium);
+  font-weight: 500;
+}
+
+.stat__body {
+  margin: 0;
+  color: var(--sc-body);
+  font: var(--mat-sys-body-medium);
+  line-height: 1.6;
+}
+
+@media (max-width: 64rem) {
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 34rem) {
+  .stats {
+    grid-template-columns: 1fr;
+  }
+}

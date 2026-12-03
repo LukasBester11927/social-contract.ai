@@ -1,0 +1,56 @@
+// What the Invitations tab adds to the directory's own rules, which it shares
+// through `user-management.scss`.
+
+// No box of its own, so the filter row, notices and table sit directly in
+// the screen's `.content` column and take its `gap`, exactly as the Users
+// tab's do. As a block the three would be flush against each other.
+:host {
+  display: contents;
+}
+
+// An expired or revoked link is history rather than something in flight, so
+// it reads quieter. Not struck through like a suspended account: nobody was
+// removed, and a resend may bring the row straight back.
+.table__row--lapsed {
+  color: var(--sc-subtle);
+
+  .table__invitee {
+    color: var(--sc-subtle);
+  }
+}
+
+// An invitation has no name yet, so the address takes the name's place. A
+// plain cell rather than the Users tab's flex `.table__user`, which stacks a
+// name over an address and, with only one line, would sit above the middle
+// of the row. The minimum width keeps a narrow screen from breaking the
+// address at every character; the table scrolls inside its box instead.
+.table__invitee {
+  min-width: 12rem;
+  color: var(--sc-ink);
+  font: var(--mat-sys-body-medium);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+// Live, and waiting on the invitee. Blue rather than the Users tab's green,
+// which means an account that exists.
+.pill--invited {
+  background: var(--sc-blue-100);
+  color: var(--sc-blue-700);
+}
+
+.table__muted,
+.table__inviter {
+  color: var(--sc-subtle);
+}
+
+// The way back from an empty page past the end, worded as part of the note.
+.table-note__link {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--sc-blue-700);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}

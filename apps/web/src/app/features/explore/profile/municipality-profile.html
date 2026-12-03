@@ -1,0 +1,191 @@
+<div class="sc-container back">
+  <a class="sc-arrow-link back__link" routerLink="/explore">
+    <mat-icon aria-hidden="true">arrow_back</mat-icon>
+    Back to Explore
+  </a>
+</div>
+
+@if (failure(); as kind) {
+  <section class="sc-container notice" role="alert">
+    @if (kind === 'not-found') {
+      <h1 class="sc-title">We could not find that municipality</h1>
+      <p class="sc-lead">
+        It may have been renamed, or it is not in the published register yet.
+      </p>
+    } @else {
+      <h1 class="sc-title">This profile did not load</h1>
+      <p class="sc-lead">Something went wrong on our side. Please try again shortly.</p>
+    }
+    <a class="sc-btn sc-btn--primary" routerLink="/explore">Search the register</a>
+  </section>
+} @else {
+  <div
+    class="sc-container profile"
+    [class.profile--loading]="isLoading()"
+    [attr.aria-busy]="isLoading()"
+  >
+    <header class="hero">
+      <sc-score-ring
+        class="hero__ring"
+        [score]="displayScore()"
+        [colour]="colour()"
+        [size]="7"
+      />
+
+      <div class="hero__identity">
+        <p class="sc-eyebrow">{{ stats().header.type.name || 'Municipality' }}</p>
+        <h1 class="sc-title sc-title--page hero__name">
+          {{ stats().header.name || 'Loading...' }}
+        </h1>
+        @if (place()) {
+          <p class="hero__place">{{ place() }}</p>
+        }
+        <div class="hero__tags">
+          @if (stats().header.type.shortLabel) {
+            <span class="tag">{{ stats().header.type.shortLabel }}</span>
+          }
+          @if (stats().score.band; as band) {
+            <span class="tag tag--band" [style.--tag-colour]="colour()">
+              {{ band.name }}
+            </span>
+          }
+          @if (stats().score.assessment; as assessment) {
+            <span class="tag">{{ assessment }}</span>
+          }
+        </div>
+      </div>
+    </header>
+
+    <dl class="facts">
+      <div class="facts__item">
+        <dt>SCI score</dt>
+        <dd>
+          @if (displayScore() !== null) {
+            {{ displayScore() }} / 100
+          } @else {
+            Not yet scored
+          }
+        </dd>
+      </div>
+      <div class="facts__item">
+        <dt>Since last period</dt>
+        <dd>
+          @if (movement(); as move) {
+            <span
+              class="facts__move"
+              [class.facts__move--up]="move.up === true"
+              [class.facts__move--down]="move.up === false"
+            >
+              <mat-icon aria-hidden="true">{{ move.icon }}</mat-icon>
+              {{ move.label }}
+            </span>
+          } @else {
+            -
+          }
+        </dd>
+      </div>
+      <div class="facts__item">
+        <dt>Population</dt>
+        <dd>{{ (stats().header.population | number) ?? '-' }}</dd>
+      </div>
+      <div class="facts__item">
+        <dt>Households</dt>
+        <dd>{{ (stats().header.householdCount | number) ?? '-' }}</dd>
+      </div>
+      <div class="facts__item">
+        <dt>Report date</dt>
+        <dd>{{ (stats().score.reportDate | date: 'd MMM y') ?? '-' }}</dd>
+      </div>
+    </dl>
+
+    @if (stats().header.summary; as summary) {
+      <p class="summary">{{ summary }}</p>
+    }
+
+    <section class="card pillars" aria-labelledby="pillars-heading">
+      <header class="card__header">
+        <h2 class="card__title" id="pillars-heading">Scores</h2>
+        @if (lockedCount() > 0 && shownCount() > 0) {
+          <span class="card__meta">
+            {{ shownCount() }} of {{ shownCount() + lockedCount() }} shown
+          </span>
+        }
+      </header>
+
+      @if (isLoaded() && displayScore() === null) {
+        <p class="card__empty">
+          No score has been published for this municipality yet. Its pillars appear here
+          with the first one.
+        </p>
+      } @else if (pillarRows().length > 0) {
+        <ul class="pillars__list">
+          <!-- The headline leads the teaser, above the pillars that make it up.
+               Guarded because the locked rows can draw before the response
+               lands, when there is no score yet. -->
+          @if (displayScore() !== null) {
+            <li class="pillars__row pillars__row--overall">
+              <span class="pillars__name">Overall SCI Score</span>
+              <span class="pillars__track" aria-hidden="true">
+                <span
+                  class="pillars__fill"
+                  [style.width.%]="displayScore()"
+                  [style.background]="colour()"
+                ></span>
+              </span>
+              <span class="pillars__score">{{ displayScore() }}</span>
+            </li>
+          }
+          @for (row of pillarRows(); track row.code) {
+            <li class="pillars__row" [class.pillars__row--locked]="row.locked">
+              <span class="pillars__label">
+                <span class="pillars__name">{{ row.name }}</span>
+                @if (row.description; as description) {
+                  <sc-info-tip [text]="description" [subject]="row.name" />
+                }
+              </span>
+              <span class="pillars__track" aria-hidden="true">
+                <span
+                  class="pillars__fill"
+                  [style.width.%]="row.width"
+                  [style.background]="row.colour"
+                ></span>
+              </span>
+              <span class="pillars__score">
+                @if (row.locked) {
+                  <mat-icon class="lock-icon" aria-label="Locked">lock</mat-icon>
+                } @else {
+                  {{ row.score }}
+                }
+              </span>
+            </li>
+          }
+        </ul>
+      }
+
+      @if (lockedCount() > 0 && displayScore() !== null) {
+        <div class="unlock">
+          <span class="badge badge--solid" aria-hidden="true">
+            <mat-icon>lock_open</mat-icon>
+          </span>
+          <div class="unlock__text">
+            <p class="unlock__heading">
+              {{ lockedCount() }} more {{ lockedCount() === 1 ? 'pillar' : 'pillars' }}
+              in the portal
+            </p>
+            <p class="unlock__body">
+              Sign in for every pillar score, the metrics and evidence behind each one,
+              and how {{ stats().header.name }} compares with its peers.
+            </p>
+          </div>
+          <a class="sc-btn sc-btn--primary" [routerLink]="access().path">
+            {{ access().label }}
+          </a>
+        </div>
+      }
+    </section>
+
+    <sc-portal-sections />
+  </div>
+}
+
+<sc-purchase-plate />

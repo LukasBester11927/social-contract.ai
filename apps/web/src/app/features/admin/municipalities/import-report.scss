@@ -1,0 +1,185 @@
+// The verdict panel, drawn the same whether it appears in the upload dialog
+// or on the register screen after a create.
+
+.report {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem;
+  border: 1px solid var(--sc-line);
+  border-inline-start: 3px solid var(--sc-band-green-700, var(--sc-line));
+  border-radius: var(--sc-radius-sm);
+  background: var(--sc-surface-muted);
+}
+
+// A rejected file is not an error the screen is apologising for: it is the
+// answer, and the rows below it are the work. Red edge, ordinary surface.
+.report--rejected {
+  border-inline-start-color: var(--sc-danger);
+}
+
+.report__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+  margin: 0;
+  color: var(--sc-ink);
+  font: var(--mat-sys-body-medium);
+
+  .mat-icon {
+    width: 1.25rem;
+    height: 1.25rem;
+    flex: none;
+    font-size: 1.25rem;
+  }
+}
+
+.report--rejected .report__head .mat-icon {
+  color: var(--sc-danger);
+}
+
+.report__headline {
+  display: block;
+  margin-top: 0.125rem;
+  color: var(--sc-body);
+  font: var(--mat-sys-body-small);
+  line-height: 1.5;
+}
+
+.report__note {
+  margin: 0;
+  color: var(--sc-subtle);
+  font: var(--mat-sys-body-small);
+}
+
+// Capped and scrolled, because a file where every row is wrong comes back
+// with a hundred complaints and the buttons under the panel have to stay
+// reachable.
+.report__issues {
+  max-height: 14rem;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.report__issue {
+  display: grid;
+  // Wide enough for a sheet title like "3 Procurement & SCM" on one line.
+  grid-template-columns: 10rem 1fr;
+  gap: 0.5rem;
+  padding: 0.5rem 0;
+  font: var(--mat-sys-body-small);
+  line-height: 1.5;
+
+  + .report__issue {
+    border-top: 1px solid var(--sc-line);
+  }
+}
+
+.report__where {
+  display: grid;
+  align-content: start;
+  color: var(--sc-danger);
+  font-weight: 500;
+}
+
+.report__sheet {
+  overflow-wrap: anywhere;
+}
+
+.report__issue--warning .report__where {
+  color: var(--sc-subtle);
+}
+
+.report__column {
+  display: block;
+  color: var(--sc-subtle);
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+
+.report__message {
+  color: var(--sc-body);
+  overflow-wrap: anywhere;
+}
+
+.report__metric {
+  display: block;
+  color: var(--sc-ink);
+  font-weight: 600;
+}
+
+.report__raw {
+  color: var(--sc-subtle);
+}
+
+@media (max-width: 30rem) {
+  .report__issue {
+    grid-template-columns: 1fr;
+    gap: 0.125rem;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// What a workbook wrote, beyond the readings
+// ---------------------------------------------------------------------------
+
+.report__scores {
+  display: grid;
+  gap: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--sc-line);
+}
+
+.report__overall {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.report__overall-value {
+  color: var(--sc-ink);
+  font: var(--mat-sys-headline-small);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.report__overall-label {
+  color: var(--sc-subtle);
+  font: var(--mat-sys-body-small);
+}
+
+.report__pillars {
+  display: grid;
+  // Two to a line where there is room. Eight pillars in one column is a long
+  // panel for something somebody reads once and dismisses.
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0.5rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.report__pillar {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: 0 0.5rem;
+  font: var(--mat-sys-body-small);
+}
+
+.report__pillar-name {
+  color: var(--sc-ink);
+}
+
+.report__pillar-score {
+  color: var(--sc-ink);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.report__pillar-meta {
+  grid-column: 1 / -1;
+  color: var(--sc-subtle);
+}

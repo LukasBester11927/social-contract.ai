@@ -1,0 +1,62 @@
+<h2 class="dialog__title" id="import-data-heading">Upload metric data</h2>
+
+<dl class="dialog__facts">
+  <dt>Municipality</dt>
+  <dd>{{ municipality.name }}</dd>
+  <dt>Code</dt>
+  <dd>{{ municipality.demarcationCode }}</dd>
+  <dt>Readings on file</dt>
+  <dd>{{ municipality.metricValueCount }}</dd>
+</dl>
+
+<form class="dialog__form" [formGroup]="period" (ngSubmit)="upload()" novalidate>
+  <sc-period-range-fields [group]="period" idPrefix="import-period" />
+
+  <div class="form__files">
+    <span class="file__label">Spreadsheet</span>
+
+    <p class="field__hint">
+      Upload the SCI dashboard workbook as it comes: one sheet per pillar, each titled
+      with that pillar's name and carrying its <code>Pillar Weight</code> and
+      <code>Pillar Score /10</code> above a <code>Metric</code> table. The pillar scores
+      and the SCI headline are read from it along with the readings. A flat .csv or
+      .xlsx with a <code>metric_code</code> column is still accepted. Files of .xlsx,
+      .xlsm or .csv, up to 5MB.
+    </p>
+    <p class="field__hint">
+      A sheet titled with something no pillar in the register is called stops the whole
+      file, and nothing is written or replaced.
+    </p>
+
+    <div class="file">
+      <label class="file__button">
+        <mat-icon aria-hidden="true">upload_file</mat-icon>
+        <span>{{ sheet() ? 'Change spreadsheet' : 'Choose spreadsheet' }}</span>
+        <input type="file" [accept]="sheetTypes" (change)="pickSheet($event)" />
+      </label>
+
+      <span class="file__name">{{ sheet()?.name ?? 'Nothing chosen' }}</span>
+    </div>
+  </div>
+
+  @if (fileError()) {
+    <p class="sc-error" role="alert">{{ fileError() }}</p>
+  }
+
+  @if (errorMessage()) {
+    <p class="sc-error" role="alert">{{ errorMessage() }}</p>
+  }
+
+  @if (report(); as verdict) {
+    <sc-import-report [report]="verdict" />
+  }
+
+  <div class="dialog__actions">
+    <button type="button" class="sc-btn sc-btn--ghost" (click)="close()">
+      {{ report() ? 'Done' : 'Cancel' }}
+    </button>
+    <button type="submit" class="sc-btn sc-btn--primary" [disabled]="isUploading()">
+      {{ isUploading() ? 'Uploading...' : report() ? 'Upload again' : 'Upload' }}
+    </button>
+  </div>
+</form>

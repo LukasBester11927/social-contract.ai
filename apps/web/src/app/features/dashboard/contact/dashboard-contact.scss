@@ -1,0 +1,9 @@
+// The form is drawn for the white public page, and its `.sc-input` fill all
+// but vanishes against the shell's `--sc-canvas`. A white panel puts it back
+// on the surface it was designed for, rather than restyling every control.
+.panel {
+  padding: clamp(1.5rem, 3vw, 2.5rem);
+  border: 1px solid var(--sc-line);
+  border-radius: var(--sc-radius-md, 0.75rem);
+  background: var(--sc-surface);
+}

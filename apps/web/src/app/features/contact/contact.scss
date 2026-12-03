@@ -1,0 +1,40 @@
+.intro,
+.questions {
+  background: var(--sc-canvas);
+}
+
+.enquire {
+  background: var(--sc-surface);
+}
+
+.intro__inner {
+  padding-block: clamp(3rem, 7vw, 5rem) clamp(2rem, 5vw, 3.5rem);
+}
+
+// The heading and its blurb hold the left column, the questions the right, so
+// the blurb stays beside the list rather than pushing it down the page.
+.questions__inner {
+  display: grid;
+  gap: 2.5rem 4rem;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  padding-block: clamp(2rem, 5vw, 3.5rem) clamp(3rem, 7vw, 5rem);
+}
+
+.questions__copy {
+  align-self: start;
+  max-width: 28rem;
+}
+
+.enquire__inner {
+  padding-block: clamp(3rem, 7vw, 5rem);
+}
+
+.enquire__lead {
+  margin-bottom: clamp(2rem, 5vw, 3rem);
+}
+
+@media (max-width: 60rem) {
+  .questions__inner {
+    grid-template-columns: 1fr;
+  }
+}

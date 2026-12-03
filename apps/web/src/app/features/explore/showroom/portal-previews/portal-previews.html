@@ -1,0 +1,44 @@
+<ul class="previews">
+  <li class="preview">
+    <sc-preview-frame title="Score history" kind="sample">
+      <img
+        class="preview__image"
+        src="previews/graph.png"
+        width="1246"
+        height="516"
+        loading="lazy"
+        decoding="async"
+        alt="An example score history: a municipality's score each financial year against the provincial and national averages"
+      />
+    </sc-preview-frame>
+    <h3 class="preview__title">Score history</h3>
+    <p class="preview__body">
+      Follow a municipality year on year against its provincial and national averages.
+    </p>
+  </li>
+
+  <li class="preview">
+    <sc-preview-frame title="Evidence breakdown" kind="sample">
+      <img
+        class="preview__image"
+        src="previews/bar-graph.png"
+        width="2278"
+        height="960"
+        loading="lazy"
+        decoding="async"
+        alt="An example pillar breakdown: a score for each of its metrics beside the pillar's weight, score, weighted contribution and data completeness"
+      />
+    </sc-preview-frame>
+    <h3 class="preview__title">Evidence breakdowns</h3>
+    <p class="preview__body">
+      See the data behind every score, with the evidence and sources that support it.
+    </p>
+  </li>
+</ul>
+
+<div class="cta">
+  <a class="sc-btn sc-btn--primary sc-btn--lg" [routerLink]="access().path">
+    <mat-icon aria-hidden="true">lock_open</mat-icon>
+    <span>{{ access().label }}</span>
+  </a>
+</div>

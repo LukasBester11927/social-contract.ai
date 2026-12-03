@@ -1,0 +1,22 @@
+.intro {
+  background: var(--sc-canvas);
+}
+
+.intro__inner {
+  padding-block: clamp(3rem, 7vw, 5rem) clamp(3rem, 7vw, 5rem);
+}
+
+.intro__title {
+  max-width: 44rem;
+}
+
+.intro__lead {
+  max-width: 38rem;
+}
+
+.intro__note {
+  margin: 1.5rem 0 0;
+  max-width: 38rem;
+  color: var(--sc-body);
+  font: var(--mat-sys-body-large);
+}

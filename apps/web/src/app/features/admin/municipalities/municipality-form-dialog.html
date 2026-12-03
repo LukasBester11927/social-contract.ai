@@ -1,0 +1,262 @@
+<h2 class="dialog__title" id="municipality-form-heading">
+  {{ isEditing() ? 'Edit municipality' : 'New municipality' }}
+</h2>
+
+<form class="dialog__form" [formGroup]="form" (ngSubmit)="save()" novalidate>
+  <div class="form__row">
+    <div class="sc-field">
+      <label class="sc-label" for="municipality-form-name">
+        Name <span class="sc-required" aria-hidden="true">*</span>
+      </label>
+      <input
+        id="municipality-form-name"
+        class="sc-input"
+        type="text"
+        autocomplete="off"
+        formControlName="name"
+        [attr.aria-invalid]="showsError('name')"
+        [attr.aria-describedby]="
+          showsError('name') ? 'municipality-form-name-error' : null
+        "
+      />
+      @if (showsError('name')) {
+        <p class="sc-error" id="municipality-form-name-error">
+          Give the municipality's name.
+        </p>
+      }
+    </div>
+
+    <div class="sc-field">
+      <label class="sc-label" for="municipality-form-code">
+        Demarcation code <span class="sc-required" aria-hidden="true">*</span>
+      </label>
+
+      @if (isEditing()) {
+        <!-- Fixed text, not a disabled field. The code is what
+             `/dashboard/:code` carries, so the API does not accept a new one
+             and a field that looks editable would be a lie. -->
+        <p class="field__fixed">{{ existing?.demarcationCode }}</p>
+        <p class="field__hint">
+          The code and the address are part of every link to this dashboard, so neither
+          can be changed here.
+        </p>
+      } @else {
+        <input
+          id="municipality-form-code"
+          class="sc-input"
+          type="text"
+          autocomplete="off"
+          placeholder="WC015"
+          formControlName="demarcationCode"
+          [attr.aria-invalid]="showsError('demarcationCode')"
+          [attr.aria-describedby]="
+            showsError('demarcationCode') ? 'municipality-form-code-error' : null
+          "
+        />
+        @if (showsError('demarcationCode')) {
+          <p class="sc-error" id="municipality-form-code-error">
+            Two to ten letters and digits, for example WC015 or CPT.
+          </p>
+        } @else {
+          <p class="field__hint">Set once. It cannot be changed afterwards.</p>
+        }
+      }
+    </div>
+  </div>
+
+  <div class="form__row">
+    <div class="sc-field">
+      <label class="sc-label" for="municipality-form-province">
+        Province <span class="sc-required" aria-hidden="true">*</span>
+      </label>
+      <div class="form__select">
+        <select
+          id="municipality-form-province"
+          class="sc-input"
+          formControlName="province"
+        >
+          <option value="" disabled>Choose a province</option>
+          @for (item of provinces(); track item.code) {
+            <option [value]="item.code">{{ item.name }}</option>
+          }
+        </select>
+        <mat-icon class="form__chevron" aria-hidden="true">expand_more</mat-icon>
+      </div>
+    </div>
+
+    <div class="sc-field">
+      <label class="sc-label" for="municipality-form-type">
+        Type <span class="sc-required" aria-hidden="true">*</span>
+      </label>
+      <div class="form__select">
+        <select id="municipality-form-type" class="sc-input" formControlName="type">
+          <option value="" disabled>Choose a type</option>
+          @for (item of types(); track item.code) {
+            <option [value]="item.code">{{ item.name }}</option>
+          }
+        </select>
+        <mat-icon class="form__chevron" aria-hidden="true">expand_more</mat-icon>
+      </div>
+    </div>
+  </div>
+
+  <div class="form__row">
+    <div class="sc-field">
+      <label class="sc-label" for="municipality-form-seat">Seat town</label>
+      <input
+        id="municipality-form-seat"
+        class="sc-input"
+        type="text"
+        autocomplete="off"
+        formControlName="seatTown"
+      />
+    </div>
+  </div>
+
+  <div class="sc-field">
+    <label class="sc-label" for="municipality-form-website">Website</label>
+    <input
+      id="municipality-form-website"
+      class="sc-input"
+      type="url"
+      inputmode="url"
+      placeholder="https://"
+      autocomplete="off"
+      formControlName="websiteUrl"
+    />
+  </div>
+
+  <div class="form__row">
+    <div class="sc-field">
+      <label class="sc-label" for="municipality-form-latitude">Latitude</label>
+      <input
+        id="municipality-form-latitude"
+        class="sc-input"
+        type="number"
+        step="0.000001"
+        min="-90"
+        max="90"
+        formControlName="latitude"
+      />
+    </div>
+
+    <div class="sc-field">
+      <label class="sc-label" for="municipality-form-longitude">Longitude</label>
+      <input
+        id="municipality-form-longitude"
+        class="sc-input"
+        type="number"
+        step="0.000001"
+        min="-180"
+        max="180"
+        formControlName="longitude"
+      />
+    </div>
+  </div>
+
+  <div class="form__row">
+    <div class="sc-field">
+      <label class="sc-label" for="municipality-form-population">Population</label>
+      <input
+        id="municipality-form-population"
+        class="sc-input"
+        type="number"
+        step="1"
+        min="0"
+        formControlName="population"
+      />
+    </div>
+
+    <div class="sc-field">
+      <label class="sc-label" for="municipality-form-households">Households</label>
+      <input
+        id="municipality-form-households"
+        class="sc-input"
+        type="number"
+        step="1"
+        min="0"
+        formControlName="householdCount"
+      />
+    </div>
+  </div>
+
+  <div class="sc-field">
+    <label class="sc-label" for="municipality-form-summary">Summary</label>
+    <textarea
+      id="municipality-form-summary"
+      class="sc-textarea form__summary"
+      formControlName="summary"
+    ></textarea>
+  </div>
+
+  @if (!isEditing()) {
+    <!-- Only on a create. Readings for a municipality that already exists go
+         through the row's own Upload data action, which answers with the
+         same verdict and does not ask for the whole form again. -->
+    <fieldset class="form__files">
+      <legend class="file__label">Metric data</legend>
+
+      <p class="field__hint">
+        Optional, and it can be added later. Upload the SCI dashboard workbook as it
+        comes: one sheet per pillar, each titled with that pillar's name and carrying
+        its <code>Pillar Weight</code> and <code>Pillar Score /10</code> above a
+        <code>Metric</code> table. The pillar scores and the SCI headline are read from
+        it along with the readings. A flat .csv or .xlsx with a
+        <code>metric_code</code> column is still accepted. Files of .xlsx, .xlsm or
+        .csv, up to 5MB.
+      </p>
+
+      <sc-period-range-fields
+        [group]="form.controls.period"
+        idPrefix="municipality-form-period"
+        [required]="false"
+      />
+
+      <div class="file">
+        <label class="file__button">
+          <mat-icon aria-hidden="true">upload_file</mat-icon>
+          <span>{{ sheet() ? 'Change spreadsheet' : 'Choose spreadsheet' }}</span>
+          <input type="file" [accept]="sheetTypes" (change)="pickSheet($event)" />
+        </label>
+
+        <span class="file__name">{{ sheet()?.name ?? 'Nothing chosen' }}</span>
+
+        @if (sheet()) {
+          <button type="button" class="file__remove" (click)="clearSheet()">
+            Remove spreadsheet
+          </button>
+        }
+      </div>
+    </fieldset>
+  }
+
+  <label class="form__check">
+    <input type="checkbox" formControlName="isPublished" />
+    <span>
+      Show on the public register
+      <small>
+        Unpublished municipalities are visible here and nowhere else, which is where one
+        belongs until its first year of data is in.
+      </small>
+    </span>
+  </label>
+
+  @if (fileError()) {
+    <p class="sc-error" role="alert">{{ fileError() }}</p>
+  }
+
+  @if (errorMessage()) {
+    <p class="sc-error" role="alert">{{ errorMessage() }}</p>
+  }
+
+  <div class="dialog__actions">
+    <button type="button" class="sc-btn sc-btn--ghost" (click)="cancel()">
+      Cancel
+    </button>
+    <button type="submit" class="sc-btn sc-btn--primary" [disabled]="isSaving()">
+      {{
+        isSaving() ? 'Saving...' : isEditing() ? 'Save changes' : 'Create municipality'
+      }}
+    </button>
+  </div>
+</form>

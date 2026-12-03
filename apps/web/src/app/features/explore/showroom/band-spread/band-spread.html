@@ -1,0 +1,42 @@
+<sc-preview-frame title="Score bands" [note]="'Live data'">
+  @if (rows().length > 0 && total() > 0) {
+    <p class="total">
+      <span class="total__value">{{ total() }}</span>
+      municipalities scored
+    </p>
+
+    <div class="stack" aria-hidden="true">
+      @for (row of rows(); track row.code) {
+        @if (row.count > 0) {
+          <span
+            class="stack__part"
+            [style.flex-grow]="row.count"
+            [style.background]="row.colour"
+          ></span>
+        }
+      }
+    </div>
+
+    <ul class="bands">
+      @for (row of rows(); track row.code) {
+        <li>
+          <div class="band">
+            <span class="band__swatch" [style.background]="row.colour"></span>
+            <span class="band__name">
+              {{ row.name }}
+              <span class="band__range">{{ row.range }}</span>
+            </span>
+            <span class="band__count">{{ row.count }}</span>
+            <span class="band__share">{{ row.share | number: '1.0-0' }}%</span>
+          </div>
+        </li>
+      }
+    </ul>
+  } @else if (hasFailed()) {
+    <p class="empty">The band breakdown could not be loaded.</p>
+  } @else if (rows().length > 0) {
+    <p class="empty">Nothing has been scored yet.</p>
+  } @else {
+    <p class="empty">Loading score bands...</p>
+  }
+</sc-preview-frame>

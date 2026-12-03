@@ -1,0 +1,29 @@
+<article class="card">
+  <h3 class="card__name">
+    <!-- The whole heading is the link, so the arrow is decoration and the
+         link's text is the municipality's name rather than "open". -->
+    <a class="card__link" [routerLink]="profilePath()">
+      <span>{{ municipality().name }}</span>
+      <mat-icon aria-hidden="true">call_made</mat-icon>
+    </a>
+  </h3>
+
+  <div class="card__facts">
+    <p class="card__where">
+      <span class="card__type">{{ municipality().type.shortLabel }}</span>
+      @if (place()) {
+        <span class="card__place">{{ place() }}</span>
+      }
+    </p>
+  </div>
+
+  @if (scoreLabel(); as label) {
+    <sc-score-meter
+      [value]="municipality().score"
+      [colour]="meterColour()"
+      [label]="label"
+    />
+  } @else {
+    <p class="card__unscored">Not yet scored</p>
+  }
+</article>

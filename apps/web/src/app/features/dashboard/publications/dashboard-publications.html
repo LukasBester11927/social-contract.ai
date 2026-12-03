@@ -1,0 +1,150 @@
+<main class="content">
+  <header class="page-header">
+    <div class="page-header__text">
+      <h1 class="page-header__title">Publications</h1>
+      <p class="page-header__lead">
+        Reports, briefs and datasets from the Social Contract Index. Newest first.
+      </p>
+    </div>
+  </header>
+
+  <div class="filters">
+    <div class="filters__search">
+      <mat-icon class="filters__search-icon" aria-hidden="true">search</mat-icon>
+      <label class="sc-visually-hidden" for="library-search">Search publications</label>
+      <input
+        id="library-search"
+        class="sc-input filters__search-input"
+        type="search"
+        placeholder="Search by title or abstract"
+        [value]="searchDraft()"
+        (input)="searchDraft.set($any($event.target).value)"
+      />
+    </div>
+
+    <div class="filters__select">
+      <label class="sc-visually-hidden" for="library-category">
+        Filter by category
+      </label>
+      <select
+        id="library-category"
+        class="sc-input"
+        [value]="filter().category ?? ''"
+        (change)="selectCategory($any($event.target).value)"
+      >
+        <option value="">All categories</option>
+        @for (category of categories; track category.code) {
+          <option [value]="category.code">{{ category.name }}</option>
+        }
+      </select>
+      <mat-icon class="filters__chevron" aria-hidden="true">expand_more</mat-icon>
+    </div>
+  </div>
+
+  @if (actionError()) {
+    <p class="sc-error" role="alert">{{ actionError() }}</p>
+  }
+
+  @if (errorMessage(); as message) {
+    <p class="sc-error" role="alert">{{ message }}</p>
+  } @else if (isLoading() && items().length === 0) {
+    <p class="table-note" role="status">Loading publications...</p>
+  } @else if (items().length === 0) {
+    <p class="table-note" role="status">
+      No publications match that. Try a different search or category.
+    </p>
+  } @else {
+    <!-- Busy rather than hidden while a page loads: the results are replaced
+         in place, and blanking them makes every keystroke flash the layout. -->
+    <ul class="grid" [attr.aria-busy]="isLoading()">
+      @for (item of items(); track item.slug) {
+        <li class="doc">
+          <div class="doc__cover">
+            @if (item.coverUrl; as coverUrl) {
+              <!-- A plain `<img src>`, unlike the admin library's thumbnails.
+                   `GET /publications/:slug/cover` carries no auth at all, so
+                   there is no token for the browser to fail to send. -->
+              <img [src]="coverUrl" alt="" />
+            } @else {
+              <span class="doc__cover-none" aria-hidden="true">
+                <mat-icon>description</mat-icon>
+              </span>
+            }
+
+            @if (item.requiresPurchase) {
+              <span class="doc__lock" matTooltip="Restricted report">
+                <mat-icon aria-hidden="true">lock</mat-icon>
+                <span class="sc-visually-hidden">Restricted report</span>
+              </span>
+            }
+          </div>
+
+          <div class="doc__body">
+            @if (item.category; as category) {
+              <p class="pill pill--category">{{ category.name }}</p>
+            }
+
+            <h2 class="doc__title">{{ item.title }}</h2>
+
+            @if (item.abstract; as abstract) {
+              <p class="doc__abstract">{{ abstract }}</p>
+            }
+
+            <p class="doc__meta">
+              @if (item.publishedOn; as publishedOn) {
+                <span class="doc__date">
+                  <mat-icon aria-hidden="true">calendar_today</mat-icon>
+                  {{ publishedOn | date: 'd MMM y' }}
+                </span>
+              }
+              @if (item.scope; as scope) {
+                <span class="doc__scope">{{ scope.displayName }}</span>
+              }
+            </p>
+          </div>
+
+          <div class="doc__foot">
+            @if (item.canDownload) {
+              <button
+                type="button"
+                class="sc-btn sc-btn--primary sc-btn--sm"
+                [disabled]="downloadingSlug() === item.slug"
+                (click)="download(item)"
+              >
+                <mat-icon aria-hidden="true">download</mat-icon>
+                <span>
+                  {{ downloadingSlug() === item.slug ? 'Preparing...' : 'Download' }}
+                </span>
+                <span class="sc-visually-hidden">{{ item.title }}</span>
+              </button>
+            } @else {
+              <!-- Not a disabled button: there is nothing here to press and
+                   nothing this screen can do about it. Buying a report is not
+                   built, so the note says what is true rather than offering a
+                   route that does not exist. -->
+              <p class="doc__locked">
+                <mat-icon aria-hidden="true">lock</mat-icon>
+                <span>Contact us for access</span>
+              </p>
+            }
+          </div>
+        </li>
+      }
+    </ul>
+
+    @if (meta(); as page) {
+      <p class="table-note table-note--count">
+        {{ page.totalItems }}
+        {{ page.totalItems === 1 ? 'publication' : 'publications' }}
+      </p>
+
+      @if (showsPager()) {
+        <sc-pager
+          [page]="page.page"
+          [totalPages]="page.totalPages"
+          (pageChange)="goToPage($event)"
+        />
+      }
+    }
+  }
+</main>

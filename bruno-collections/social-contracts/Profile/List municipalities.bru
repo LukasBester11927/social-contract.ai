@@ -1,0 +1,39 @@
+meta {
+  name: List municipalities
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/profile/municipalities
+  body: none
+  auth: bearer
+}
+
+params:query {
+  ~year: 2024/25
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  the municipality dashboards the signed-in account can open,
+  for the dashboard switcher and its sidebar. signed in and
+  verified, so an unconfirmed address gets 403
+  EMAIL_NOT_VERIFIED rather than a list.
+
+  unpaged: this is the whole published register, in the same
+  card shape Municipalities > List returns, with the score and
+  band each entry shows as a badge.
+
+  it is the whole register for every account today. entitlement
+  rows exist in the schema and the publications paywall already
+  reads them, but nothing narrows this list until buying is
+  settled.
+}

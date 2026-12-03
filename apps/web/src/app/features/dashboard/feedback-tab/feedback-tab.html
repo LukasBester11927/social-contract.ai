@@ -1,0 +1,165 @@
+<article class="card">
+  <h2 class="card__title">Share citizen feedback</h2>
+  <p class="feedback__intro">
+    Tell us how things are where you live. Your feedback is passed to the
+    <span class="sc-brand-name">Social-Contract.ai</span> team, who may reply to the
+    email address on your account.
+  </p>
+
+  @if (state() === 'sent') {
+    <div class="feedback__done" role="status">
+      <h3 class="feedback__done-heading">Thank you, your feedback has been sent</h3>
+      <p class="feedback__done-body">
+        @if (sentTo()) {
+          It has been filed under {{ sentTo() }}.
+        }
+        Your reference is <span class="feedback__reference">{{ reference() }}</span
+        >.
+      </p>
+      <button
+        type="button"
+        class="sc-btn sc-btn--outline sc-btn--sm"
+        (click)="writeAnother()"
+      >
+        Send more feedback
+      </button>
+    </div>
+  } @else {
+    <form class="feedback" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+      <!-- Fixed text rather than a field: the feedback is filed under the
+           dashboard it sits on, and the API refuses any other. -->
+      <dl class="feedback__municipality">
+        <dt>Feedback about</dt>
+        <dd>{{ municipalityName() }}</dd>
+      </dl>
+
+      <div class="feedback__pair">
+        <div class="sc-field">
+          <label class="sc-label" for="feedback-neighbourhood">
+            1. In which neighbourhood do you reside?
+            <span class="sc-required" aria-hidden="true">*</span>
+          </label>
+          <input
+            id="feedback-neighbourhood"
+            class="sc-input"
+            type="text"
+            placeholder="e.g. Khayelitsha"
+            formControlName="neighbourhood"
+            [attr.maxlength]="limits.neighbourhoodMax"
+            [attr.aria-invalid]="showsError('neighbourhood')"
+            [attr.aria-describedby]="
+              showsError('neighbourhood') ? 'feedback-neighbourhood-error' : null
+            "
+          />
+          @if (showsError('neighbourhood')) {
+            <p class="sc-error" id="feedback-neighbourhood-error">
+              Please tell us which neighbourhood you live in.
+            </p>
+          }
+        </div>
+
+        <div class="sc-field">
+          <label class="sc-label" for="feedback-occupation">
+            2. What work do you do?
+            <span class="sc-required" aria-hidden="true">*</span>
+          </label>
+          <input
+            id="feedback-occupation"
+            class="sc-input"
+            type="text"
+            placeholder="e.g. Nurse"
+            formControlName="occupation"
+            [attr.maxlength]="limits.occupationMax"
+            [attr.aria-invalid]="showsError('occupation')"
+            [attr.aria-describedby]="
+              showsError('occupation') ? 'feedback-occupation-error' : null
+            "
+          />
+          @if (showsError('occupation')) {
+            <p class="sc-error" id="feedback-occupation-error">
+              Please tell us what you do for a living.
+            </p>
+          }
+        </div>
+      </div>
+
+      <div class="feedback__ratings" formGroupName="ratings">
+        @for (question of questions; track question.key; let i = $index) {
+          <fieldset
+            class="rating"
+            [attr.aria-invalid]="showsRatingError(question.key)"
+            [attr.aria-describedby]="
+              showsRatingError(question.key) ? 'rating-error-' + question.key : null
+            "
+          >
+            <!-- Numbered on from the two text questions above. -->
+            <legend class="sc-label rating__prompt">
+              {{ i + 3 }}. {{ question.prompt }}
+              <span class="sc-required" aria-hidden="true">*</span>
+            </legend>
+            <div class="rating__scale">
+              @for (option of question.options; track option.value) {
+                <label class="rating__point">
+                  <input
+                    type="radio"
+                    class="sc-visually-hidden"
+                    [formControlName]="question.key"
+                    [name]="question.key"
+                    [value]="option.value"
+                  />
+                  <span class="rating__pill">{{ option.label }}</span>
+                </label>
+              }
+            </div>
+            @if (showsRatingError(question.key)) {
+              <p class="sc-error" [id]="'rating-error-' + question.key">
+                Please choose an answer.
+              </p>
+            }
+          </fieldset>
+        }
+      </div>
+
+      <div class="sc-field">
+        <label class="sc-label" for="feedback-message">Anything else? (optional)</label>
+        <textarea
+          id="feedback-message"
+          class="sc-textarea feedback__textarea"
+          placeholder="Write any other feedback here..."
+          formControlName="message"
+          [attr.maxlength]="limits.messageMax"
+        ></textarea>
+      </div>
+
+      <div class="sc-field">
+        <sc-captcha
+          formControlName="captchaToken"
+          [attr.aria-describedby]="
+            showsError('captchaToken') ? 'feedback-captcha-error' : null
+          "
+        />
+        @if (
+          showsError('captchaToken') && form.controls.captchaToken.hasError('captcha')
+        ) {
+          <p class="sc-error" id="feedback-captcha-error">
+            Please tick the box to show you are not a robot.
+          </p>
+        }
+      </div>
+
+      <div class="feedback__actions">
+        <button
+          type="submit"
+          class="sc-btn sc-btn--primary"
+          [disabled]="state() === 'sending'"
+        >
+          {{ state() === 'sending' ? 'Sending...' : 'Send feedback' }}
+        </button>
+      </div>
+
+      @if (state() === 'failed') {
+        <p class="sc-error" role="alert">{{ errorMessage() }}</p>
+      }
+    </form>
+  }
+</article>

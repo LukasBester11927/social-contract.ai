@@ -1,0 +1,8 @@
+<div class="sc-container stats" role="list" aria-label="Coverage">
+  @for (stat of stats; track stat.label) {
+    <div class="stat" role="listitem">
+      <p class="stat__value">{{ stat.value }}</p>
+      <p class="stat__label">{{ stat.label }}</p>
+    </div>
+  }
+</div>

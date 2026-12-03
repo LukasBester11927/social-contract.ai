@@ -1,0 +1,182 @@
+@if (state() === 'sent') {
+  <div class="enquiry__done" role="status">
+    <h3 class="enquiry__done-heading">Thank you, your message is with us</h3>
+    <p class="enquiry__done-body">
+      A member of the team will respond as soon as possible. Your reference is
+      <span class="enquiry__reference">{{ reference() }}</span
+      >.
+    </p>
+  </div>
+} @else {
+  <form class="enquiry" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+    <div class="enquiry__details">
+      <div class="enquiry__names">
+        <div class="sc-field">
+          <label class="sc-label" for="first-name">
+            First name <span class="sc-required" aria-hidden="true">*</span>
+          </label>
+          <input
+            id="first-name"
+            class="sc-input"
+            type="text"
+            autocomplete="given-name"
+            placeholder="First name"
+            formControlName="firstName"
+            [attr.aria-invalid]="showsError('firstName')"
+            [attr.aria-describedby]="
+              showsError('firstName') ? 'first-name-error' : null
+            "
+          />
+          @if (showsError('firstName')) {
+            <p class="sc-error" id="first-name-error">Please give your first name.</p>
+          }
+        </div>
+
+        <div class="sc-field">
+          <label class="sc-label" for="last-name">
+            Last name <span class="sc-required" aria-hidden="true">*</span>
+          </label>
+          <input
+            id="last-name"
+            class="sc-input"
+            type="text"
+            autocomplete="family-name"
+            placeholder="Last name"
+            formControlName="lastName"
+            [attr.aria-invalid]="showsError('lastName')"
+            [attr.aria-describedby]="showsError('lastName') ? 'last-name-error' : null"
+          />
+          @if (showsError('lastName')) {
+            <p class="sc-error" id="last-name-error">Please give your last name.</p>
+          }
+        </div>
+      </div>
+
+      <div class="sc-field">
+        <label class="sc-label" for="email">
+          Email <span class="sc-required" aria-hidden="true">*</span>
+        </label>
+        <input
+          id="email"
+          class="sc-input"
+          type="email"
+          autocomplete="email"
+          placeholder="example@company.com"
+          formControlName="email"
+          [attr.aria-invalid]="showsError('email')"
+          [attr.aria-describedby]="showsError('email') ? 'email-error' : null"
+        />
+        @if (showsError('email')) {
+          <p class="sc-error" id="email-error">Enter a valid email address.</p>
+        }
+      </div>
+
+      <div class="sc-field">
+        <label class="sc-label" for="phone">
+          Contact number <span class="sc-required" aria-hidden="true">*</span>
+        </label>
+        <input
+          id="phone"
+          class="sc-input"
+          type="tel"
+          autocomplete="tel"
+          placeholder="081 234 5678"
+          formControlName="phone"
+          [attr.aria-invalid]="showsError('phone')"
+          [attr.aria-describedby]="showsError('phone') ? 'phone-error' : null"
+        />
+        @if (showsError('phone')) {
+          <p class="sc-error" id="phone-error">
+            Please give a number we can reach you on.
+          </p>
+        }
+      </div>
+
+      <div class="sc-field">
+        <label class="sc-label" for="subject">
+          Subject <span class="sc-required" aria-hidden="true">*</span>
+        </label>
+        <input
+          id="subject"
+          class="sc-input"
+          type="text"
+          placeholder="Write a subject line for your message"
+          formControlName="subject"
+          [attr.aria-invalid]="showsError('subject')"
+          [attr.aria-describedby]="showsError('subject') ? 'subject-error' : null"
+        />
+        @if (showsError('subject')) {
+          <p class="sc-error" id="subject-error">Please give your message a subject.</p>
+        }
+      </div>
+    </div>
+
+    <div class="enquiry__message">
+      <div class="sc-field enquiry__message-field">
+        <label class="sc-label" for="message">
+          Message <span class="sc-required" aria-hidden="true">*</span>
+        </label>
+        <textarea
+          id="message"
+          class="sc-textarea enquiry__textarea"
+          placeholder="Leave us a message..."
+          formControlName="message"
+          [attr.aria-invalid]="showsError('message')"
+          [attr.aria-describedby]="showsError('message') ? 'message-error' : null"
+        ></textarea>
+        @if (showsError('message')) {
+          <p class="sc-error" id="message-error">
+            Please tell us a little more, at least ten characters.
+          </p>
+        }
+      </div>
+
+      <div class="enquiry__captcha">
+        <sc-captcha
+          formControlName="captchaToken"
+          [attr.aria-describedby]="showsError('captchaToken') ? 'captcha-error' : null"
+        />
+        @if (
+          showsError('captchaToken') && form.controls.captchaToken.hasError('captcha')
+        ) {
+          <p class="sc-error" id="captcha-error">
+            Please tick the box to show you are not a robot.
+          </p>
+        }
+      </div>
+
+      <div class="enquiry__submit">
+        <div class="enquiry__consent">
+          <label class="sc-checkbox">
+            <input
+              type="checkbox"
+              formControlName="consent"
+              [attr.aria-invalid]="showsError('consent')"
+              [attr.aria-describedby]="showsError('consent') ? 'consent-error' : null"
+            />
+            <span>
+              You agree to our <a routerLink="/privacy-policy">Privacy Policy</a>.
+            </span>
+          </label>
+          @if (showsError('consent')) {
+            <p class="sc-error" id="consent-error">
+              Please accept the privacy policy so we may keep your details.
+            </p>
+          }
+        </div>
+
+        <button
+          type="submit"
+          class="sc-btn sc-btn--primary enquiry__send"
+          [disabled]="state() === 'sending'"
+        >
+          {{ state() === 'sending' ? 'Sending...' : 'Send message' }}
+        </button>
+      </div>
+
+      @if (state() === 'failed') {
+        <p class="sc-error enquiry__failure" role="alert">{{ errorMessage() }}</p>
+      }
+    </div>
+  </form>
+}

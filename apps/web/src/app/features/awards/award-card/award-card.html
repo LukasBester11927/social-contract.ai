@@ -1,0 +1,42 @@
+<article class="card">
+  <div class="card__banner">
+    <sc-arc-field class="card__arcs" />
+    <span class="card__watermark" aria-hidden="true">{{ watermark() }}</span>
+  </div>
+
+  <span class="card__trophy" aria-hidden="true">
+    <mat-icon>emoji_events</mat-icon>
+  </span>
+
+  <div class="card__body">
+    <h3 class="card__name">
+      <!-- The whole heading is the link, so the arrow is decoration and the
+           link's text is the municipality's name rather than "open". -->
+      <a class="card__link" [routerLink]="profilePath()">
+        <span>{{ winner().municipality.name }}</span>
+        <mat-icon aria-hidden="true">call_made</mat-icon>
+      </a>
+    </h3>
+
+    <div class="card__facts">
+      <p class="card__where">
+        <span class="card__type">{{ winner().municipality.type.shortLabel }}</span>
+        @if (place()) {
+          <span class="card__place">{{ place() }}</span>
+        }
+      </p>
+    </div>
+
+    @if (scoreLabel(); as label) {
+      <sc-score-meter
+        [value]="winner().score"
+        [colour]="meterColour()"
+        [label]="label"
+      />
+    }
+
+    @if (winner().citation; as citation) {
+      <p class="card__citation">{{ citation }}</p>
+    }
+  </div>
+</article>

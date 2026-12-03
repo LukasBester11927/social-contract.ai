@@ -1,0 +1,142 @@
+<section class="auth">
+  <header class="auth__head">
+    <img class="auth__mark" src="brand/social-contract-ai-mark.svg" alt="" />
+
+    <h1 class="auth__heading">Create an account</h1>
+    <p class="auth__subheading">Access in-depth data reports and analytics</p>
+  </header>
+
+  <sc-auth-tabs />
+
+  <form class="auth__form" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+    <div class="sc-field">
+      <label class="sc-label" for="register-name">
+        Full name <span class="sc-required" aria-hidden="true">*</span>
+      </label>
+      <input
+        id="register-name"
+        class="sc-input"
+        type="text"
+        autocomplete="name"
+        placeholder="Enter your full name"
+        [maxlength]="maxNameLength"
+        formControlName="displayName"
+        [attr.aria-invalid]="showsError('displayName')"
+        [attr.aria-describedby]="
+          showsError('displayName') ? 'register-name-error' : null
+        "
+      />
+      @if (showsError('displayName')) {
+        <p class="sc-error" id="register-name-error">
+          Enter the name to use on your account.
+        </p>
+      }
+    </div>
+
+    <div class="sc-field">
+      <label class="sc-label" for="register-email">
+        Email <span class="sc-required" aria-hidden="true">*</span>
+      </label>
+      <input
+        id="register-email"
+        class="sc-input"
+        type="email"
+        autocomplete="email"
+        placeholder="Enter your email"
+        formControlName="email"
+        [attr.aria-invalid]="showsError('email')"
+        [attr.aria-describedby]="showsError('email') ? 'register-email-error' : null"
+      />
+      @if (showsError('email')) {
+        <p class="sc-error" id="register-email-error">Enter a valid email address.</p>
+      }
+    </div>
+
+    <div class="sc-field">
+      <label class="sc-label" for="register-password">
+        Password <span class="sc-required" aria-hidden="true">*</span>
+      </label>
+
+      <div class="auth__control">
+        <input
+          id="register-password"
+          class="sc-input"
+          [type]="passwordVisible() ? 'text' : 'password'"
+          autocomplete="new-password"
+          placeholder="Choose a password"
+          formControlName="password"
+          (input)="password.set($any($event.target).value)"
+          [attr.aria-invalid]="showsError('password')"
+          aria-describedby="register-password-strength"
+        />
+        <button
+          type="button"
+          class="auth__reveal"
+          [matTooltip]="passwordVisible() ? 'Hide password' : 'Show password'"
+          [attr.aria-label]="passwordVisible() ? 'Hide password' : 'Show password'"
+          [attr.aria-pressed]="passwordVisible()"
+          (click)="togglePassword()"
+        >
+          <mat-icon>{{ passwordVisible() ? 'visibility_off' : 'visibility' }}</mat-icon>
+        </button>
+      </div>
+
+      <div class="strength">
+        <div
+          class="strength__track"
+          [class]="'strength__track--' + strength().level"
+          aria-hidden="true"
+        >
+          <span class="strength__fill" [style.inline-size.%]="strength().fill * 100">
+          </span>
+        </div>
+
+        <p class="strength__row" id="register-password-strength">
+          <span class="strength__label">Password strength:</span>
+          <span class="strength__value">{{ strength().label }}</span>
+        </p>
+      </div>
+
+      @if (showsError('password')) {
+        <p class="sc-error" id="register-password-error">
+          Use at least {{ minLength }} characters.
+        </p>
+      }
+    </div>
+
+    <div class="auth__legal">
+      <label class="sc-checkbox">
+        <input
+          type="checkbox"
+          formControlName="acceptedTerms"
+          [attr.aria-invalid]="showsError('acceptedTerms')"
+          [attr.aria-describedby]="
+            showsError('acceptedTerms') ? 'register-terms-error' : null
+          "
+        />
+        <span>
+          I accept the <a routerLink="/privacy-policy">Privacy Policy</a> and
+          <a routerLink="/terms-of-use">Terms &amp; Conditions</a>
+        </span>
+      </label>
+
+      @if (showsError('acceptedTerms')) {
+        <p class="sc-error" id="register-terms-error">
+          Please accept the policies to create an account.
+        </p>
+      }
+    </div>
+
+    @if (errorMessage()) {
+      <p class="auth__failure" role="alert">{{ errorMessage() }}</p>
+    }
+
+    <button
+      type="submit"
+      class="sc-btn sc-btn--primary auth__submit"
+      [disabled]="submitting()"
+    >
+      {{ submitting() ? 'Creating your account...' : 'Continue' }}
+    </button>
+  </form>
+</section>

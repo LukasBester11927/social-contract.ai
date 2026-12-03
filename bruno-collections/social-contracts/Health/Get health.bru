@@ -1,0 +1,36 @@
+meta {
+  name: Get health
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/health
+  body: none
+  auth: none
+}
+
+vars:pre-request {
+  baseUrl: localhost:3000/api
+}
+
+assert {
+  res.status: eq 200
+  res.body.status: eq ok
+  res.body.checks.database.status: eq ok
+}
+
+tests {
+  test('echoes a request id for log correlation', function () {
+    expect(res.getHeader('x-request-id')).to.be.a('string');
+  });
+  
+  test('reports a database latency', function () {
+    expect(res.body.checks.database.latencyMs).to.be.a('number');
+  });
+}
+
+docs {
+  Returns 200 when the API can reach Postgres, 503 when it cannot.
+  Used by the Docker healthcheck.
+}

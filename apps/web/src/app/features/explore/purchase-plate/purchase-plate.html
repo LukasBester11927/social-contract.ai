@@ -1,0 +1,29 @@
+<div class="sc-container band">
+  <section class="plate" aria-labelledby="purchase-heading">
+    <sc-arc-field class="plate__arcs" />
+
+    <div class="plate__inner">
+      <span class="plate__badge" aria-hidden="true">
+        <mat-icon>pin_drop</mat-icon>
+      </span>
+
+      <h2 class="plate__heading" id="purchase-heading">Access Dashboard</h2>
+      <p class="plate__body">Get metrics, evidence and demographics.</p>
+
+      <div class="plate__actions">
+        <a class="sc-btn sc-btn--lg sc-btn--on-band" [routerLink]="access().path">
+          <mat-icon>lock_open</mat-icon>
+          <span>{{ access().label }}</span>
+        </a>
+
+        <!-- The awards ship with phase 2 and have no page of their own yet,
+             so this goes to that placeholder rather than to a URL that would
+             fall through to "Page not found". -->
+        <a class="sc-btn sc-btn--lg sc-btn--on-band-soft" routerLink="/phase-2">
+          <span>Stage 2</span>
+          <mat-icon>call_made</mat-icon>
+        </a>
+      </div>
+    </div>
+  </section>
+</div>

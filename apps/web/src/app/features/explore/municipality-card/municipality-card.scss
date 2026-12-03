@@ -1,0 +1,85 @@
+// The card fills its grid or rail cell, so a row of them lines the meters up
+// along the bottom however long the names above them run.
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  height: 100%;
+  padding: 1.5rem;
+  border-radius: var(--sc-radius-md);
+  background: var(--sc-surface);
+  box-shadow: var(--sc-shadow-card);
+}
+
+.card__name {
+  margin: 0;
+  font: var(--mat-sys-headline-small);
+  font-weight: 500;
+}
+
+.card__link {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  color: var(--sc-ink);
+  text-decoration: none;
+
+  .mat-icon {
+    flex: none;
+    // Nudged down so the arrow sits on the first line's cap height rather than
+    // floating above it when the name wraps to two lines.
+    margin-top: 0.25rem;
+    width: 1.25rem;
+    height: 1.25rem;
+    font-size: 1.25rem;
+    transition: transform 150ms ease;
+  }
+
+  &:hover {
+    color: var(--sc-blue-700);
+
+    .mat-icon {
+      transform: translate(0.125rem, -0.125rem);
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--sc-blue-600);
+    outline-offset: 3px;
+    border-radius: 0.25rem;
+  }
+}
+
+.card__facts {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  // Pushes the score to the bottom edge, so a two-line name and a one-line
+  // name still line their meters up across the row.
+  margin-bottom: auto;
+}
+
+.card__where {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+}
+
+.card__type {
+  color: var(--sc-ink);
+  font: var(--mat-sys-label-large);
+  font-weight: 500;
+}
+
+.card__place {
+  color: var(--sc-subtle);
+  font: var(--mat-sys-body-medium);
+}
+
+.card__unscored {
+  margin: 0;
+  color: var(--sc-subtle);
+  font: var(--mat-sys-body-medium);
+}

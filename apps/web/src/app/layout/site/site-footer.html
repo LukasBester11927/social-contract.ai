@@ -1,0 +1,70 @@
+<section class="portal" aria-labelledby="portal-heading">
+  <div class="portal__inner">
+    <div class="portal__copy">
+      <h2 class="portal__heading" id="portal-heading">Access the Client Portal</h2>
+      <p class="portal__lead">
+        Your personal gateway to every report and insight you own.
+      </p>
+    </div>
+    <div class="portal__actions">
+      <a class="sc-btn sc-btn--on-band" routerLink="/login">Log in</a>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="footer__inner">
+    <div class="footer__brand">
+      <sc-brand-mark tone="inverse" />
+      <p class="footer__tagline">
+        Building a future of transparent, accountable governance.
+      </p>
+    </div>
+
+    <nav class="footer__columns" aria-label="Footer">
+      @for (column of columns; track column.heading) {
+        <div class="footer__column">
+          <h3 class="footer__heading">{{ column.heading }}</h3>
+          <ul class="footer__list">
+            @for (link of column.links; track link.label) {
+              <li>
+                @if (link.path) {
+                  <a
+                    class="footer__link"
+                    [routerLink]="link.path"
+                    [fragment]="link.fragment"
+                    >{{ link.label }}</a
+                  >
+                } @else if (link.action === 'about-sci') {
+                  <button
+                    type="button"
+                    class="footer__link footer__link--button"
+                    (click)="openAboutSci()"
+                  >
+                    {{ link.label }}
+                  </button>
+                } @else {
+                  <span class="footer__link footer__link--inert">{{ link.label }}</span>
+                }
+                @if (link.badge) {
+                  <span class="footer__badge">{{ link.badge }}</span>
+                }
+              </li>
+            }
+          </ul>
+        </div>
+      }
+    </nav>
+  </div>
+
+  <div class="footer__base">
+    <p class="footer__legal">
+      &copy; {{ currentYear }} Social-Contract.ai. All rights reserved.
+    </p>
+    <nav class="footer__legal-links" aria-label="Legal">
+      @for (link of legalLinks; track link.path) {
+        <a class="footer__legal-link" [routerLink]="link.path">{{ link.label }}</a>
+      }
+    </nav>
+  </div>
+</footer>

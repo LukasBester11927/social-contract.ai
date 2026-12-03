@@ -1,0 +1,39 @@
+meta {
+  name: Delete municipality
+  type: http
+  seq: 17
+}
+
+delete {
+  url: {{baseUrl}}/admin/municipalities/{{municipalityId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+assert {
+  res.status: eq 204
+}
+
+docs {
+  removes a municipality that should never have been
+  created: a code typed wrong, a duplicate, a test row.
+
+  the narrow case, as Delete publication is. withdrawing one
+  that has carried data is Update municipality with
+  isPublished false, which takes it off the public register
+  and out of every dashboard while everything recorded
+  against it stays.
+
+  409 when anything at all references the row, naming what.
+  that guard is the whole point: index_scope.municipality_id
+  cascades, so without it this would take a year of imported
+  readings, the scores computed from them and the record of
+  who bought access with it, and answer 204.
+
+  204 and no body, because there is nothing left to
+  describe.
+}

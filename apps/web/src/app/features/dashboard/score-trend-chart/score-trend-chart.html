@@ -1,0 +1,61 @@
+<ul class="chart__legend">
+  @for (series of series(); track series.key) {
+    <li class="chart__legend-item">
+      <span class="chart__legend-dot" [style.background]="series.cssColour"></span>
+      {{ series.label }}
+    </li>
+  }
+</ul>
+
+<!-- Chart.js sizes the canvas to its parent, so the height lives on this
+     wrapper rather than on the canvas, which the library overwrites. -->
+<div class="chart__plot">
+  <canvas
+    baseChart
+    type="line"
+    [data]="chartData()"
+    [options]="chartOptions"
+    role="img"
+    [attr.aria-label]="
+      'SCI score by ' +
+      unit() +
+      ', against the provincial and national averages. The same figures follow in a table.'
+    "
+  ></canvas>
+</div>
+
+<!-- The canvas is a picture to a screen reader and to anybody printing in
+     black and white, so the numbers behind it are here as well.
+
+     Hidden through a wrapper rather than on the table itself. A table box
+     ignores `width: 1px` and `overflow: hidden`, so a visually hidden table
+     kept its full width, and being absolutely positioned it reached past the
+     card and widened the page on a phone by a hundred pixels or so. -->
+<div class="sc-visually-hidden">
+  <table>
+    <caption>
+      SCI score by
+      {{
+        unit()
+      }}
+    </caption>
+    <thead>
+      <tr>
+        <th scope="col">Period</th>
+        @for (series of series(); track series.key) {
+          <th scope="col">{{ series.label }}</th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (point of points(); track point.periodId) {
+        <tr>
+          <th scope="row">{{ pointLabel(point) }}</th>
+          @for (series of series(); track series.key) {
+            <td>{{ cellValue(point, series.key) }}</td>
+          }
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

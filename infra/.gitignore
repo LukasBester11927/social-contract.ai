@@ -1,0 +1,28 @@
+# Terraform state must never be committed: it holds resource IDs and, for some
+# providers, secret values (the generated JWT keys and admin password are in it).
+*.tfstate
+*.tfstate.*
+*.tfstate.backup
+
+.terraform/
+.terraform.tfstate.lock.info
+
+# Plan files are binary and can contain secret values in plain text.
+*.tfplan
+tfplan
+plan.out
+
+# backend.<env>.hcl files ARE committed, following the infra repo's rule since
+# 2026-08-19: a bucket, a key and a region, none of it secret, and a mistyped
+# key silently points a stack at another stack's state.
+
+# Real tfvars at the stack root may hold one person's values. The committed
+# per-environment files under env/ are tracked deliberately: hostnames and
+# switches, never secrets.
+terraform.tfvars
+*.auto.tfvars
+
+# Provider lock files ARE committed (they pin provider versions).
+
+crash.log
+crash.*.log

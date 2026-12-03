@@ -1,0 +1,6 @@
+{
+  "*": ["node tools/check-ascii-punctuation.mjs", "prettier --ignore-unknown --write"],
+  "{apps,libs}/**/*.{ts,html}": [
+    "nx affected --target=lint --uncommitted --fix --parallel=3"
+  ]
+}

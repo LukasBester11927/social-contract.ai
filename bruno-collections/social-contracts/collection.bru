@@ -1,0 +1,28 @@
+auth {
+  mode: none
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+headers {
+  Accept: application/json
+}
+
+script:pre-request {
+  // Bruno keeps its own cookie jar, so the httpOnly refresh cookie set by
+  // /auth/login is sent back automatically on /auth/refresh and /auth/logout.
+  // Nothing to do here; the access token is attached per-folder via bearer auth.
+}
+
+docs {
+  # Social Contract API
+
+  Pick an environment first (`local` or `docker`), then run **Auth > Login**.
+  Its post-response script stores `accessToken` as a runtime variable, which
+  every folder with bearer auth then picks up.
+
+  Endpoints under `Auth` are implemented. Run **Auth > Login** first so the
+  later requests pick up an access token.
+}

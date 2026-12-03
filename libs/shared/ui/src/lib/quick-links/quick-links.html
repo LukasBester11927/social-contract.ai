@@ -1,0 +1,26 @@
+<div class="sc-container links" role="list" [attr.aria-label]="label()">
+  @for (item of items(); track item.title) {
+    <article class="link" role="listitem">
+      <span class="link__icon" aria-hidden="true">
+        <mat-icon>{{ item.icon }}</mat-icon>
+      </span>
+      <h2 class="link__title">{{ item.title }}</h2>
+      <p class="link__body">{{ item.body }}</p>
+      @if (item.path) {
+        <a class="sc-arrow-link" [routerLink]="item.path">
+          <span>{{ item.linkLabel }}</span>
+          <mat-icon>arrow_forward</mat-icon>
+        </a>
+      } @else {
+        <button
+          type="button"
+          class="sc-arrow-link link__button"
+          (click)="activate(item)"
+        >
+          <span>{{ item.linkLabel }}</span>
+          <mat-icon>arrow_forward</mat-icon>
+        </button>
+      }
+    </article>
+  }
+</div>

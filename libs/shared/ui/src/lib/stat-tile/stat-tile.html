@@ -1,0 +1,16 @@
+<p class="stat-tile__label">{{ label() }}</p>
+<p class="stat-tile__value">{{ value() }}</p>
+
+@if (deltaLabel(); as delta) {
+  <p
+    class="stat-tile__delta"
+    [class.stat-tile__delta--favourable]="isFavourable() === true"
+    [class.stat-tile__delta--unfavourable]="isFavourable() === false"
+  >
+    {{ delta }}
+  </p>
+}
+
+@if (caption(); as caption) {
+  <p class="stat-tile__caption">{{ caption }}</p>
+}

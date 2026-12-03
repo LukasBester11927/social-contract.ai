@@ -1,0 +1,148 @@
+<div class="onboarding">
+  <main class="onboarding__main" id="main-content" tabindex="-1">
+    <form
+      class="onboarding__form"
+      [formGroup]="form"
+      (ngSubmit)="onSubmit()"
+      novalidate
+    >
+      <img class="onboarding__mark" src="brand/social-contract-ai-mark.svg" alt="" />
+
+      <h1 class="onboarding__heading">
+        Help us understand your needs and how you'll be using the data
+      </h1>
+
+      <!--
+        A radiogroup rather than four checkboxes: exactly one applies. Buttons
+        instead of native radios because the design is a card with the dial on
+        the right, and the roles carry the semantics a native input would.
+      -->
+      <div
+        class="audience"
+        role="radiogroup"
+        aria-label="Who you are"
+        [attr.aria-describedby]="showsError('audience') ? 'audience-error' : null"
+      >
+        @for (option of audiences; track option) {
+          <button
+            type="button"
+            class="audience__option"
+            role="radio"
+            [class.audience__option--chosen]="form.controls.audience.value === option"
+            [attr.aria-checked]="form.controls.audience.value === option"
+            (click)="chooseAudience(option)"
+          >
+            <span class="audience__label">{{ audienceLabels[option] }}</span>
+            <span class="audience__dial" aria-hidden="true"></span>
+          </button>
+        }
+      </div>
+
+      @if (showsError('audience')) {
+        <p class="sc-error" id="audience-error">Choose the one that fits you best.</p>
+      }
+
+      <div class="sc-field">
+        <label class="sc-label" for="industry">
+          Industry / Sector <span class="sc-required" aria-hidden="true">*</span>
+        </label>
+        <select
+          id="industry"
+          class="sc-input onboarding__select"
+          formControlName="industry"
+          [class.onboarding__select--empty]="!form.controls.industry.value"
+          [attr.aria-invalid]="showsError('industry')"
+        >
+          <option value="" disabled>Select an option</option>
+          @for (option of industries; track option) {
+            <option [value]="option">{{ option }}</option>
+          }
+        </select>
+        @if (showsError('industry')) {
+          <p class="sc-error">Choose an industry or sector.</p>
+        }
+      </div>
+
+      <div class="sc-field">
+        <label class="sc-label" for="primary-role">
+          My primary role is <span class="sc-required" aria-hidden="true">*</span>
+        </label>
+        <select
+          id="primary-role"
+          class="sc-input onboarding__select"
+          formControlName="primaryRole"
+          [class.onboarding__select--empty]="!form.controls.primaryRole.value"
+          [attr.aria-invalid]="showsError('primaryRole')"
+        >
+          <option value="" disabled>Select an option</option>
+          @for (option of primaryRoles; track option) {
+            <option [value]="option">{{ option }}</option>
+          }
+        </select>
+        @if (showsError('primaryRole')) {
+          <p class="sc-error">Choose your primary role.</p>
+        }
+      </div>
+
+      <div class="sc-field">
+        <label class="sc-label" for="data-use">
+          I want to use the data for
+          <span class="sc-required" aria-hidden="true">*</span>
+        </label>
+        <select
+          id="data-use"
+          class="sc-input onboarding__select"
+          formControlName="dataUse"
+          [class.onboarding__select--empty]="!form.controls.dataUse.value"
+          [attr.aria-invalid]="showsError('dataUse')"
+        >
+          <option value="" disabled>Select an option</option>
+          @for (option of dataUses; track option) {
+            <option [value]="option">{{ option }}</option>
+          }
+        </select>
+        @if (showsError('dataUse')) {
+          <p class="sc-error">Choose what you will use the data for.</p>
+        }
+      </div>
+
+      <div class="sc-field">
+        <label class="sc-label" for="discovery">
+          I found SCI through <span class="sc-required" aria-hidden="true">*</span>
+        </label>
+        <select
+          id="discovery"
+          class="sc-input onboarding__select"
+          formControlName="discoverySource"
+          [class.onboarding__select--empty]="!form.controls.discoverySource.value"
+          [attr.aria-invalid]="showsError('discoverySource')"
+        >
+          <option value="" disabled>Select an option</option>
+          @for (option of discoverySources; track option) {
+            <option [value]="option">{{ option }}</option>
+          }
+        </select>
+        @if (showsError('discoverySource')) {
+          <p class="sc-error">Choose how you found us.</p>
+        }
+      </div>
+
+      @if (errorMessage()) {
+        <p class="onboarding__failure" role="alert">{{ errorMessage() }}</p>
+      }
+
+      <button
+        type="submit"
+        class="sc-btn sc-btn--primary onboarding__done"
+        [disabled]="submitting()"
+      >
+        {{ submitting() ? 'Saving...' : 'Done' }}
+      </button>
+    </form>
+  </main>
+
+  <footer class="onboarding__footer">
+    <sc-brand-mark class="onboarding__brand" />
+    <p class="onboarding__copyright">&copy; {{ year }} Social-Contract.ai</p>
+  </footer>
+</div>

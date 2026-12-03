@@ -1,0 +1,46 @@
+// The overview's pill, restated because a component stylesheet cannot reach
+// into another component: this one is drawn inside the overview's range bar
+// but owns its own markup.
+.month-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--sc-radius-pill);
+  background: var(--sc-surface-muted);
+  color: var(--sc-body);
+  font: var(--mat-sys-label-medium);
+  cursor: pointer;
+
+  // Over the input and transparent to the pointer, so a click on the icon
+  // lands on the input, which is what opens the calendar.
+  .mat-icon {
+    position: absolute;
+    top: 50%;
+    right: 0.5rem;
+    width: 1rem;
+    height: 1rem;
+    font-size: 1rem;
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+}
+
+.month-pill__input {
+  // Wide enough for "Sep 2026" in any of the month names, without the input
+  // stretching to its default twenty characters.
+  width: 9ch;
+  margin: 0;
+  padding: 0.25rem 1.75rem 0.25rem 0.625rem;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  box-sizing: content-box;
+
+  &:focus-visible {
+    outline: 2px solid currentcolor;
+    outline-offset: 2px;
+  }
+}

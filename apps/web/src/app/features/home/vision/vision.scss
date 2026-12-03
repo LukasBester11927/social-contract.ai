@@ -1,0 +1,73 @@
+:host {
+  display: block;
+  background: var(--sc-surface);
+}
+
+.vision {
+  display: grid;
+  gap: clamp(2.5rem, 5vw, 4rem);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  padding-block: clamp(3rem, 7vw, 5rem) clamp(2rem, 5vw, 3.5rem);
+}
+
+// The copy runs long, so it gets the extra breathing room between the heading
+// and the first paragraph that the design shows.
+.vision__title {
+  margin-bottom: 2rem;
+}
+
+.vision__body {
+  margin: 0 0 1.5rem;
+  color: var(--sc-body);
+  font: var(--mat-sys-body-large);
+  line-height: 1.65;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
+.vision__plate {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--sc-radius-lg);
+  background: linear-gradient(135deg, var(--sc-plate-from), var(--sc-plate-to));
+}
+
+.vision__arcs {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+// The dashboard sits up and to the left, the pillar view overlaps it from the
+// bottom right. Positions are percentages of the plate, so the pair keeps its
+// composition at every width the 4:3 plate is drawn at.
+.vision__preview {
+  position: absolute;
+  display: block;
+  height: auto;
+  border-radius: var(--sc-radius-sm);
+  box-shadow: 0 1.25rem 2.5rem rgb(0 0 0 / 0.28);
+}
+
+.vision__preview--back {
+  top: 9%;
+  left: 7%;
+  width: 74%;
+}
+
+.vision__preview--front {
+  right: 7%;
+  bottom: 9%;
+  width: 62%;
+}
+
+@media (max-width: 60rem) {
+  .vision {
+    grid-template-columns: 1fr;
+  }
+}

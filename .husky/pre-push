@@ -1,0 +1,22 @@
+# Type-check and test everything this push would land. Skip with `--no-verify`.
+#
+# Targets are passed as a comma-separated --targets list. Do not write
+# `--target=typecheck test`: the second word is then a positional argument and
+# Nx appends it to each command, which makes tsc fail with TS5042.
+#
+# The base is resolved rather than hardcoded, so this works on a feature branch,
+# on a clone whose default branch is not master, and before origin/HEAD is set.
+if git rev-parse --verify --quiet origin/HEAD >/dev/null 2>&1; then
+  base=origin/HEAD
+elif git rev-parse --verify --quiet '@{u}' >/dev/null 2>&1; then
+  base='@{u}'
+else
+  base=''
+fi
+
+if [ -n "$base" ]; then
+  npx nx affected --targets=typecheck,test --base="$base" --parallel=3
+else
+  # No remote to compare against yet, so check the whole workspace.
+  npx nx run-many --targets=typecheck,test --parallel=3
+fi

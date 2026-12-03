@@ -1,0 +1,99 @@
+<section class="auth">
+  <header class="auth__head">
+    <img class="auth__mark" src="brand/social-contract-ai-mark.svg" alt="" />
+
+    <h1 class="auth__heading">Log in to your account</h1>
+    <p class="auth__subheading">Return to your dashboard</p>
+  </header>
+
+  @switch (signedOutReason) {
+    @case ('suspended') {
+      <p class="auth__failure" role="alert">
+        Your account has been suspended, so you have been signed out. Contact an
+        administrator if you think this is a mistake.
+      </p>
+    }
+    @case ('expired') {
+      <p class="auth__pending" role="status">
+        Your session has ended. Please sign in again.
+      </p>
+    }
+  }
+
+  <form class="auth__form" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+    <div class="sc-field">
+      <label class="sc-label" for="login-email">
+        Email <span class="sc-required" aria-hidden="true">*</span>
+      </label>
+      <input
+        id="login-email"
+        class="sc-input"
+        type="email"
+        autocomplete="email"
+        placeholder="Enter your email"
+        formControlName="email"
+        [attr.aria-invalid]="showsError('email')"
+        [attr.aria-describedby]="showsError('email') ? 'login-email-error' : null"
+      />
+      @if (showsError('email')) {
+        <p class="sc-error" id="login-email-error">Enter a valid email address.</p>
+      }
+    </div>
+
+    <div class="sc-field">
+      <label class="sc-label" for="login-password">
+        Password <span class="sc-required" aria-hidden="true">*</span>
+      </label>
+
+      <div class="auth__control">
+        <input
+          id="login-password"
+          class="sc-input"
+          [type]="passwordVisible() ? 'text' : 'password'"
+          autocomplete="current-password"
+          placeholder="Enter your password"
+          formControlName="password"
+          [attr.aria-invalid]="showsError('password')"
+          [attr.aria-describedby]="
+            showsError('password') ? 'login-password-error' : null
+          "
+        />
+        <button
+          type="button"
+          class="auth__reveal"
+          [matTooltip]="passwordVisible() ? 'Hide password' : 'Show password'"
+          [attr.aria-label]="passwordVisible() ? 'Hide password' : 'Show password'"
+          [attr.aria-pressed]="passwordVisible()"
+          (click)="togglePassword()"
+        >
+          <mat-icon>{{ passwordVisible() ? 'visibility_off' : 'visibility' }}</mat-icon>
+        </button>
+      </div>
+
+      @if (showsError('password')) {
+        <p class="sc-error" id="login-password-error">Enter your password.</p>
+      }
+    </div>
+
+    <div class="login__options">
+      <label class="sc-checkbox">
+        <input type="checkbox" formControlName="rememberMe" />
+        <span>Stay logged in for 30 days</span>
+      </label>
+
+      <a class="login__forgot" routerLink="/forgot-password">Forgot password</a>
+    </div>
+
+    @if (errorMessage()) {
+      <p class="auth__failure" role="alert">{{ errorMessage() }}</p>
+    }
+
+    <button
+      type="submit"
+      class="sc-btn sc-btn--primary auth__submit"
+      [disabled]="submitting()"
+    >
+      {{ submitting() ? 'Signing you in...' : 'Continue' }}
+    </button>
+  </form>
+</section>

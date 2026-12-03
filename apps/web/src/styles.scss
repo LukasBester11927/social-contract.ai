@@ -1,0 +1,43 @@
+@use 'styles/theme';
+@use 'styles/layout';
+@use 'styles/typography';
+@use 'styles/buttons';
+@use 'styles/forms';
+@use 'styles/dialog';
+
+// Border-box everywhere. Without it a `width: 100%` control with padding and
+// a border is wider than the column it sits in: the contact form's first and
+// last name boxes overlapped by exactly their padding plus border.
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--sc-canvas);
+  color: var(--sc-body);
+  font: var(--mat-sys-body-medium);
+  -webkit-font-smoothing: antialiased;
+}
+
+// Skip link, revealed on keyboard focus.
+.sc-skip-link {
+  position: absolute;
+  inset-inline-start: -9999px;
+  z-index: 100;
+  padding: 0.75rem 1rem;
+  background: var(--mat-sys-primary);
+  color: var(--mat-sys-on-primary);
+  border-radius: 0 0 0.5rem 0;
+
+  &:focus {
+    inset-inline-start: 0;
+  }
+}

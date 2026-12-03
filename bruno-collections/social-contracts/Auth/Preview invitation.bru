@@ -1,0 +1,23 @@
+meta {
+  name: Preview invitation
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/auth/invitations/{{invitationToken}}
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  describes an invitation without spending it, so the page
+  behind the link can say who is being invited before asking
+  for a password.
+
+  invitationToken is the hex string out of the emailed link.
+}

@@ -1,0 +1,199 @@
+.portal {
+  background: var(--sc-band);
+  color: var(--sc-footer-ink);
+}
+
+.portal__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  flex-wrap: wrap;
+  max-width: var(--sc-page-max);
+  margin-inline: auto;
+  padding: 3rem var(--sc-gutter);
+}
+
+.portal__heading {
+  margin: 0 0 0.5rem;
+  font: var(--mat-sys-headline-medium);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.portal__lead {
+  margin: 0;
+  color: var(--sc-footer-muted);
+  font: var(--mat-sys-body-large);
+}
+
+.portal__actions {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+// The footer plate darkens downwards, which is what separates it from the
+// call-to-action band directly above without drawing a line between them.
+.footer {
+  background: linear-gradient(
+    180deg,
+    var(--sc-footer-top) 0%,
+    var(--sc-footer-bottom) 100%
+  );
+  color: var(--sc-footer-ink);
+}
+
+.footer__inner {
+  display: grid;
+  gap: 3rem;
+  grid-template-columns: minmax(14rem, 1fr) auto;
+  max-width: var(--sc-page-max);
+  margin-inline: auto;
+  padding: 4rem var(--sc-gutter) 2.5rem;
+}
+
+.footer__tagline {
+  margin: 1.5rem 0 0;
+  max-width: 16rem;
+  color: var(--sc-footer-muted);
+  font: var(--mat-sys-body-medium);
+}
+
+.footer__columns {
+  display: grid;
+  gap: 2rem 4.5rem;
+  grid-template-columns: repeat(3, auto);
+}
+
+.footer__heading {
+  margin: 0 0 1.25rem;
+  color: var(--sc-footer-muted);
+  font: var(--mat-sys-label-large);
+  font-weight: 500;
+}
+
+.footer__list {
+  display: grid;
+  gap: 0.875rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+}
+
+.footer__link {
+  color: var(--sc-footer-ink);
+  font: var(--mat-sys-body-large);
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--sc-footer-ink);
+    outline-offset: 3px;
+    border-radius: 0.25rem;
+  }
+}
+
+.footer__link--inert {
+  cursor: default;
+
+  &:hover {
+    text-decoration: none;
+  }
+}
+
+// The entry that opens a dialog is a button, so it has to be argued back into
+// the shape of the links around it: a `<button>` brings its own font, padding,
+// border and alignment.
+.footer__link--button {
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: start;
+  cursor: pointer;
+}
+
+.footer__badge {
+  padding: 0.125rem 0.5rem;
+  border: 1px solid var(--sc-on-band-line);
+  border-radius: var(--sc-radius-pill);
+  color: var(--sc-footer-muted);
+  font: var(--mat-sys-label-small);
+  white-space: nowrap;
+}
+
+.footer__base {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  max-width: var(--sc-page-max);
+  margin-inline: auto;
+  padding: 1.5rem var(--sc-gutter) 2.5rem;
+  border-top: 1px solid var(--sc-on-band-divider);
+}
+
+.footer__legal {
+  margin: 0;
+  color: var(--sc-footer-muted);
+  font: var(--mat-sys-body-medium);
+}
+
+.footer__legal-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2.25rem;
+}
+
+.footer__legal-link {
+  color: var(--sc-footer-muted);
+  font: var(--mat-sys-body-medium);
+  text-decoration: none;
+
+  &:hover {
+    color: var(--sc-footer-ink);
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--sc-footer-ink);
+    outline-offset: 3px;
+    border-radius: 0.25rem;
+  }
+}
+
+@media (max-width: 60rem) {
+  .footer__inner {
+    grid-template-columns: 1fr;
+    gap: 2.5rem;
+  }
+
+  .footer__columns {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2rem;
+  }
+}
+
+@media (max-width: 34rem) {
+  .footer__columns {
+    grid-template-columns: 1fr;
+  }
+
+  .footer__base {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .portal__inner {
+    padding-block: 2.5rem;
+  }
+}

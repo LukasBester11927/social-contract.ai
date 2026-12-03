@@ -1,0 +1,29 @@
+meta {
+  name: Refresh
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/auth/refresh
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+}
+
+script:post-response {
+  if (res.getStatus() === 200 && res.getBody()?.accessToken) {
+    bru.setVar('accessToken', res.getBody().accessToken);
+  }
+}
+
+docs {
+  reads the `sc_rt` cookie, rotates it, and
+  returns a fresh access token. Presenting an already-rotated token is treated
+  as reuse and revokes the whole chain.
+
+  Takes no body: the refresh token travels only in the cookie.
+}

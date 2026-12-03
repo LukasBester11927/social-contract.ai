@@ -1,0 +1,28 @@
+// Horizontal rhythm for the public pages.
+//
+// Every band on the marketing site is full-bleed with its content held to one
+// measure, so the measure and the gutter are declared once here instead of in
+// each section's stylesheet.
+.sc-container {
+  max-width: var(--sc-page-max);
+  margin-inline: auto;
+  padding-inline: var(--sc-gutter);
+}
+
+// A label, caption or button name that only a screen reader gets.
+//
+// For the places where the design carries meaning in an icon or a
+// placeholder, which leaves a control with nothing to announce. Clipped
+// rather than `display: none` or `visibility: hidden`, both of which take the
+// text out of the accessibility tree along with the pixels.
+.sc-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}

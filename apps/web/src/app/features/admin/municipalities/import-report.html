@@ -1,0 +1,103 @@
+<div class="report" [class.report--rejected]="!isApplied()" role="status">
+  <p class="report__head">
+    <mat-icon aria-hidden="true">
+      {{ isApplied() ? 'task_alt' : 'error_outline' }}
+    </mat-icon>
+    <span>
+      <strong>{{ report().municipality.name }}</strong>
+      <span class="report__headline">{{ headline() }}</span>
+    </span>
+  </p>
+
+  @if (report().warningCount > 0 && isApplied()) {
+    <p class="report__note">
+      {{ report().warningCount }}
+      {{ report().warningCount === 1 ? 'warning' : 'warnings' }}, which did not stop the
+      import.
+    </p>
+  }
+
+  @if (replaced().length > 0) {
+    <p class="report__note">
+      Replaces what was on file for {{ replaced().join(', ') }}. The earlier upload is
+      kept on record but no longer shown.
+    </p>
+  }
+
+  @if (scores(); as written) {
+    <!-- Only a workbook has these. The headline is what the dashboard will
+         show once somebody publishes the score, and the pillars are how it
+         was arrived at. -->
+    <div class="report__scores">
+      @if (written.overallScore !== null) {
+        <p class="report__overall">
+          <span class="report__overall-value">{{ written.overallScore }}</span>
+          <span class="report__overall-label">SCI score out of 10</span>
+        </p>
+      }
+
+      <ul class="report__pillars">
+        @for (pillar of written.pillars; track pillar.code) {
+          <li class="report__pillar">
+            <span class="report__pillar-name">{{ pillar.name }}</span>
+            <span class="report__pillar-score">{{ pillar.score }}</span>
+            <span class="report__pillar-meta">
+              {{ pillar.metricCount }}
+              {{ pillar.metricCount === 1 ? 'metric' : 'metrics' }}
+              @if (pillar.weightApplied !== null) {
+                <span class="report__dot" aria-hidden="true">&middot;</span>
+                weight {{ pillar.weightApplied }}
+              }
+            </span>
+          </li>
+        }
+      </ul>
+    </div>
+  }
+
+  @if (report().issues.length > 0) {
+    <ul class="report__issues">
+      @for (issue of report().issues; track $index) {
+        <li
+          class="report__issue"
+          [class.report__issue--warning]="issue.severity === 'warning'"
+        >
+          <!-- Sheet first: a workbook has eight pillar sheets and each one has
+               a row 14, so the row number alone does not say where to look. -->
+          <span class="report__where">
+            @if (issue.sheetName) {
+              <span class="report__sheet">{{ issue.sheetName }}</span>
+            }
+            @if (issue.rowNumber !== null) {
+              <span>Row {{ issue.rowNumber }}</span>
+            } @else if (!issue.sheetName) {
+              <span>File</span>
+            }
+            @if (issue.columnName) {
+              <span class="report__column">{{ issue.columnName }}</span>
+            }
+          </span>
+          <span class="report__message">
+            @if (issue.metricName) {
+              <strong class="report__metric">{{ issue.metricName }}</strong>
+            }
+            {{ issue.message }}
+            @if (issue.rawValue) {
+              <span class="report__raw">"{{ issue.rawValue }}"</span>
+            }
+          </span>
+        </li>
+      }
+    </ul>
+
+    @if (report().truncated) {
+      <!-- Every issue is stored on `dataset_import_error` whatever the cap
+           is, so this says the list is short rather than that the rest were
+           lost. -->
+      <p class="report__note">
+        Only the first {{ report().issues.length }} are shown. The rest were recorded
+        with the import.
+      </p>
+    }
+  }
+</div>

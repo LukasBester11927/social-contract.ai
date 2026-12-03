@@ -1,0 +1,76 @@
+:host {
+  display: block;
+}
+
+.previews {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+  gap: clamp(1.5rem, 4vw, 2.5rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.preview sc-preview-frame {
+  height: 17rem;
+}
+
+.preview__title {
+  margin: 1.5rem 0 0.5rem;
+  color: var(--sc-ink);
+  font: var(--mat-sys-headline-small);
+  font-weight: 500;
+}
+
+.preview__body {
+  margin: 0;
+  color: var(--sc-body);
+  font: var(--mat-sys-body-large);
+}
+
+// Pinned to the top so the frame's fade falls on the bottom of the chart
+// rather than on whatever letterboxing a narrow card leaves.
+.preview__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: top center;
+}
+
+// One grey bar standing in for a line of text nobody is meant to read.
+.sketch {
+  display: block;
+  height: 0.5rem;
+  border-radius: var(--sc-radius-pill);
+  background: var(--sc-line);
+}
+
+.plan {
+  display: grid;
+  gap: 0.875rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.plan__row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--sc-subtle);
+
+  .sketch {
+    flex: none;
+  }
+}
+
+.plan__icon--done {
+  color: var(--sc-success);
+}
+
+.cta {
+  display: flex;
+  justify-content: center;
+  margin-top: clamp(2.5rem, 6vw, 3.5rem);
+}

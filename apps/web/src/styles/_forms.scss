@@ -1,0 +1,95 @@
+// Form controls for the public site.
+//
+// Native inputs rather than `mat-form-field`: the design is a plain filled
+// rectangle with the label sitting above it, and Material's form field brings
+// a floating label, a subscript row and an outline that all have to be
+// switched off before it looks like this. These are the shapes the contact
+// form, sign-in and registration all share.
+
+.sc-field {
+  display: grid;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.sc-label {
+  color: var(--sc-ink);
+  font: var(--mat-sys-label-large);
+  font-weight: 500;
+}
+
+.sc-required {
+  color: var(--sc-blue-600);
+}
+
+.sc-input,
+.sc-textarea {
+  width: 100%;
+  padding: 0.875rem 1rem;
+  border: 1px solid transparent;
+  border-radius: var(--sc-radius-sm);
+  background: var(--sc-surface-muted);
+  color: var(--sc-ink);
+  font: var(--mat-sys-body-large);
+  // One line box for every control, whatever kind it is, and a floor under
+  // the box it makes: 1.5rem of line, 0.875rem of padding twice and a 1px
+  // border twice. A `select`, a `date` and a plain `input` otherwise each
+  // take their height from their own default line box and their own
+  // indicator, and the two or three pixels between them are only invisible
+  // until a pair of them sits side by side in a row.
+  line-height: 1.5rem;
+  min-height: 3.375rem;
+
+  &::placeholder {
+    color: var(--sc-subtle);
+  }
+
+  &:focus {
+    outline: none;
+    border-color: var(--sc-blue-400);
+    background: var(--sc-surface);
+  }
+
+  // Aria rather than a class: the same attribute that tells a screen reader
+  // the field is wrong draws the red edge, so the two cannot disagree.
+  &[aria-invalid='true'] {
+    border-color: var(--sc-danger);
+  }
+}
+
+.sc-textarea {
+  min-height: 13rem;
+  resize: vertical;
+}
+
+.sc-error {
+  // The paragraph's own margin, gone. Every container that holds one of these
+  // spaces its children with a gap, so the browser's default `1em` above and
+  // below was pure addition: a message appearing as somebody typed grew its
+  // field by a line and a half and shoved the rest of the form down with it.
+  margin: 0;
+  color: var(--sc-danger);
+  font: var(--mat-sys-body-small);
+}
+
+.sc-checkbox {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+  color: var(--sc-body);
+  font: var(--mat-sys-body-large);
+  cursor: pointer;
+
+  input {
+    width: 1.25rem;
+    height: 1.25rem;
+    margin: 0;
+    flex: none;
+    accent-color: var(--sc-blue-600);
+    cursor: pointer;
+  }
+
+  a {
+    color: var(--sc-blue-600);
+  }
+}

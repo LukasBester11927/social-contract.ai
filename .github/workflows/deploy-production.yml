@@ -1,0 +1,107 @@
+name: Deploy production
+
+# Builds and deploys the API and the web app to the shared tier's PRODUCTION
+# environment: https://www.social-contract.ai and https://api.social-contract.ai
+# (infra/PRODUCTION-RUNBOOK.md has the first deploy).
+#
+# DISPATCH ONLY, FROM master. A merge does not deploy.
+#
+# The production deploy role's trust policy accepts only
+#   repo:Monkey-River@107416919/Social-Contracts-Mono@1324915944:environment:shared-services-production-deploy
+# (by ID, see deploy-sandbox.yml for why), so a deploy can only come from a job
+# inside that GitHub Environment. GitHub
+# gates entry to an Environment on its required reviewers, which a Free
+# organization with private repositories does not have, so the Environment
+# satisfies the trust policy while gating nothing. Production therefore needs a
+# deliberate dispatch by somebody with write access: weaker than a second
+# person's approval, stronger than a deploy as a side effect of a merge.
+# Allocation Monkey and Scout Monkey made the same choice for the same reason.
+#
+# WHEN THE ORGANIZATION MOVES TO GitHub Team: add required reviewers to the
+# Environment, and `push: branches: [master]` becomes safe to add. Both deploy
+# jobs enter the Environment, so a reviewer approves twice per release, once
+# for the API and once for the web app.
+#
+# Rollback: dispatch with git_ref set to an earlier commit on master. Its image
+# is reused if it is still in ECR, and the web app is rebuilt from that commit.
+# A rollback to a commit from before the move to social-contract.ai would build
+# a bundle naming the old API hostname, which deploy-web.sh refuses.
+#
+# Set once in this repository, see infra/README.md, "Production, first time":
+#
+#   Settings -> Environments    shared-services-production-deploy, with required
+#                               reviewers if the plan allows them
+#   AWS_DEPLOY_ROLE_ARN_PROD    repository variable, from the platform output
+#                               github_deploy_prod_role_arn
+
+on:
+  workflow_dispatch:
+    inputs:
+      git_ref:
+        description: 'Commit SHA or tag on master to deploy (blank = the tip of master). Use to roll back.'
+        required: false
+        default: ''
+
+# One production deploy at a time, for the reasons deploy-sandbox.yml gives.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  guard:
+    name: Only what master has
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Dispatched from master
+        # The dispatch form lets anybody pick any branch to run from. A
+        # feature branch's commit in production is exactly what the
+        # development -> master flow exists to prevent.
+        if: github.ref != 'refs/heads/master'
+        run: |
+          echo "::error::Production deploys run from master. This was dispatched from ${{ github.ref }}."
+          exit 1
+
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        if: inputs.git_ref != ''
+        with:
+          fetch-depth: 0
+
+      - name: Rollback target is on master
+        if: inputs.git_ref != ''
+        # Same reason as above, for a rollback: an older commit is fine, a
+        # commit master never had is not. The input arrives through env rather
+        # than being pasted into the script, so whatever is typed into the form
+        # stays a string.
+        env:
+          GIT_REF: ${{ inputs.git_ref }}
+        run: |
+          if ! target=$(git rev-parse --verify --quiet "${GIT_REF}^{commit}"); then
+            echo "::error::'${GIT_REF}' is not a commit in this repository."
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "$target" origin/master; then
+            echo "::error::'${GIT_REF}' ($target) is not on master."
+            exit 1
+          fi
+          echo "Deploying $target, which is on master."
+
+  deploy:
+    name: Production
+    needs: guard
+    # Granted here because the reusable workflow can only narrow it.
+    permissions:
+      contents: read
+      id-token: write
+    uses: ./.github/workflows/deploy.reusable.yml
+    with:
+      environment: production
+      # MUST match var.prod_deploy_github_environment in the platform stack's
+      # terraform.tfvars. The production role's trust policy names this exact
+      # string; a typo fails the assume rather than deploying somewhere else.
+      github_environment: shared-services-production-deploy
+      git_ref: ${{ inputs.git_ref }}

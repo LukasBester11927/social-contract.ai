@@ -1,0 +1,84 @@
+@if (sentTo(); as address) {
+  <h2 class="dialog__title" id="invite-user-title">Invitation sent</h2>
+
+  <p class="dialog__body">
+    We emailed a link to <strong>{{ address }}</strong
+    >. They set their own password from it, which is why the invitation carries no
+    password for you to pass on.
+  </p>
+  <p class="dialog__body dialog__body--muted">
+    The account does not exist until they open the link, so they are listed under
+    Invitations until then, where you can resend or revoke it.
+    @if (sentCount() > 0) {
+      They will be given access to {{ sentCount() }}
+      {{ sentCount() === 1 ? 'municipality' : 'municipalities' }} as soon as they
+      accept.
+    } @else {
+      They will start with no municipalities, which you can assign from the directory
+      once their account exists.
+    }
+  </p>
+
+  <div class="dialog__actions">
+    <button type="button" class="sc-btn sc-btn--primary" (click)="close()">Done</button>
+  </div>
+} @else {
+  <h2 class="dialog__title" id="invite-user-title">Invite a user</h2>
+
+  <p class="dialog__body dialog__body--muted">
+    Registration is invitation only, so this is how an account is created.
+  </p>
+
+  <form class="dialog__form" [formGroup]="form" (ngSubmit)="send()" novalidate>
+    <div class="sc-field">
+      <label class="sc-label" for="invite-email">
+        Email address <span class="sc-required" aria-hidden="true">*</span>
+      </label>
+      <input
+        id="invite-email"
+        class="sc-input"
+        type="email"
+        autocomplete="off"
+        placeholder="person@example.com"
+        formControlName="email"
+        [attr.aria-invalid]="showsError('email')"
+        [attr.aria-describedby]="showsError('email') ? 'invite-email-error' : null"
+      />
+      @if (showsError('email')) {
+        <p class="sc-error" id="invite-email-error">
+          Please give the address to send the invitation to.
+        </p>
+      }
+    </div>
+
+    <div class="sc-field">
+      <label class="sc-label" for="invite-role">Role</label>
+      <div class="form__select">
+        <select id="invite-role" class="sc-input" formControlName="role">
+          @for (role of roles; track role) {
+            <option [value]="role">{{ roleLabels[role] }}</option>
+          }
+        </select>
+        <mat-icon class="form__chevron" aria-hidden="true">expand_more</mat-icon>
+      </div>
+    </div>
+
+    <sc-municipality-access-picker
+      [(codes)]="municipalityCodes"
+      [overridden]="reachesEverything()"
+    />
+
+    @if (errorMessage()) {
+      <p class="sc-error" role="alert">{{ errorMessage() }}</p>
+    }
+
+    <div class="dialog__actions">
+      <button type="button" class="sc-btn sc-btn--ghost" (click)="close()">
+        Cancel
+      </button>
+      <button type="submit" class="sc-btn sc-btn--primary" [disabled]="isSending()">
+        {{ isSending() ? 'Sending...' : 'Send invitation' }}
+      </button>
+    </div>
+  </form>
+}

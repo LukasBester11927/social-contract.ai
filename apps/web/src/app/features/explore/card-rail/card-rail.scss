@@ -1,0 +1,95 @@
+:host {
+  display: block;
+}
+
+.rail__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.rail__title {
+  margin: 0;
+}
+
+// Never wraps, however narrow the heading beside it gets. "View all" broken
+// over two lines next to a two-line province name is three ragged lines of
+// nothing.
+.rail__head .sc-arrow-link {
+  flex: none;
+  white-space: nowrap;
+}
+
+// The track is full width rather than held to the measure, so the card after
+// the last visible one is cut off by the window edge. That overflow is the
+// affordance: a row ending tidily at the container would read as the whole set.
+.rail__track {
+  // How far the fade at the right edge reaches, and the empty space added
+  // past the last card so that a rail scrolled to its end fades over nothing
+  // rather than over its final card.
+  --rail-fade: 5rem;
+
+  overflow-x: auto;
+  // Fixed to the scrollport rather than the content, so the card coming up
+  // next is what dims. Nothing is hidden by it: the fade only reaches full
+  // transparency in the padding past the last card.
+  mask-image: linear-gradient(
+    to right,
+    #000 calc(100% - var(--rail-fade)),
+    transparent
+  );
+  overscroll-behavior-x: contain;
+  scroll-padding-inline: var(--sc-gutter);
+  scroll-snap-type: x proximity;
+
+  // Hidden to match the design. The `tabindex` on the element is what keeps
+  // the hidden overflow reachable without a mouse.
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--sc-blue-600);
+    outline-offset: 4px;
+    border-radius: var(--sc-radius-sm);
+  }
+}
+
+// Columns of one width rather than a wrapping grid: every card in every rail
+// then matches, which is what lets the fifth land half-cut at the window edge
+// instead of the row re-flowing to three wider cards.
+.rail__items {
+  // Exactly four across the measure, so a rail lines up with the grids on the
+  // rest of the site and the fifth card starts in the margin outside it. The
+  // floor is what a card needs to stay readable; below it the rail shows one
+  // card and the edge of the next, which is the phone layout.
+  --rail-card: max(
+    15rem,
+    calc((min(100%, var(--sc-page-max)) - 2 * var(--sc-gutter) - 4.5rem) / 4)
+  );
+  // The inset repeats what `.sc-container` works out, because the track has to
+  // be full width for the overflow while its first card still has to line up
+  // under the heading. The percentage is of the track, so it follows the
+  // window without `100vw`, which is wrong by the width of the scrollbar.
+  --rail-inset: max(
+    var(--sc-gutter),
+    calc((100% - var(--sc-page-max)) / 2 + var(--sc-gutter))
+  );
+
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: var(--rail-card);
+  justify-content: start;
+  gap: 1.5rem;
+  padding-inline: var(--rail-inset) calc(var(--rail-inset) + var(--rail-fade));
+  // Room for the card shadows, which a tight scroller clips along the top.
+  padding-block: 0.5rem;
+
+  > * {
+    scroll-snap-align: start;
+  }
+}

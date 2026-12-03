@@ -1,0 +1,332 @@
+// The chrome every screen inside the dashboard shell shares: the page header,
+// the filter row, the results table and the pills in it.
+//
+// One file rather than a copy per screen, because these are the same
+// furniture and a second copy is how the user directory and the publication
+// library come to disagree about the height of a row. Anything specific to
+// one screen stays in that screen's own stylesheet.
+//
+// It lives here rather than under `features/admin` because the reader's
+// publication library wants the same header and filter row as the two
+// administration screens, and a shared file named for one of its callers is
+// how a copy gets made instead.
+//
+// Pulled in through `styleUrls`, so each component still gets its own
+// encapsulated copy of the rules; the sharing is of the source, not of a
+// global class.
+
+// A flex child of the shell's routed column. The sidebar's rules live in
+// `layout/dashboard/dashboard-sidebar/dashboard-sidebar.scss` and the layout
+// the two sit in is `layout/dashboard/dashboard-layout.scss`.
+:host {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
+
+.content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding: 2rem clamp(1.5rem, 3vw, 3rem) 3rem;
+
+  // A phone has no width to spare for a 1.5rem gutter either side of cards
+  // that bring their own padding, so the gutter matches the site's 1rem.
+  @media (max-width: 40rem) {
+    gap: 1.25rem;
+    padding: 1.25rem 1rem 2rem;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Page header
+// ---------------------------------------------------------------------------
+
+.page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.page-header__title {
+  margin: 0 0 0.375rem;
+  color: var(--sc-ink);
+  font: var(--mat-sys-headline-medium);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.page-header__lead {
+  margin: 0;
+  max-width: 48ch;
+  color: var(--sc-subtle);
+  font: var(--mat-sys-body-medium);
+  line-height: 1.6;
+}
+
+// ---------------------------------------------------------------------------
+// Filters
+// ---------------------------------------------------------------------------
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+
+  // `.sc-input` is drawn for the white pages: a muted fill and a transparent
+  // edge, which reads as a field against white. These screens sit on
+  // `--sc-canvas` (#f1f3f9) and the muted fill is #f2f4f8, so out here the
+  // controls all but vanish. They take the table's own treatment instead, a
+  // white surface inside a hairline, so the filter row and the results below
+  // it look like parts of one thing.
+  //
+  // The focus and hover edges are restated rather than inherited: component
+  // styles carry the encapsulation attribute, so the rule above would
+  // otherwise outrank the global `:focus` and the blue edge would never land.
+  .sc-input {
+    border-color: var(--sc-line);
+    background: var(--sc-surface);
+
+    &:hover:not(:focus) {
+      border-color: var(--sc-blue-300);
+    }
+
+    &:focus {
+      border-color: var(--sc-blue-400);
+    }
+  }
+}
+
+.filters__search {
+  position: relative;
+  flex: 1 1 18rem;
+  min-width: 0;
+}
+
+.filters__search-icon {
+  position: absolute;
+  inset-inline-start: 1rem;
+  top: 50%;
+  width: 1.25rem;
+  height: 1.25rem;
+  color: var(--sc-subtle);
+  font-size: 1.25rem;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.filters__search-input {
+  width: 100%;
+  padding-inline-start: 2.75rem;
+}
+
+.filters__select {
+  position: relative;
+  flex: 0 1 12rem;
+
+  // Two 12rem selects do not fit beside each other on a phone, so each was
+  // left on its own line at 12rem with a gap beside it. Full width instead,
+  // like the search above them.
+  @media (max-width: 40rem) {
+    flex-basis: 100%;
+  }
+
+  // The browser's own arrow is suppressed so the chevron below can sit where
+  // the design puts it. Without this the field draws two.
+  select {
+    width: 100%;
+    appearance: none;
+    padding-inline-end: 2.75rem;
+    cursor: pointer;
+  }
+}
+
+.filters__chevron {
+  position: absolute;
+  inset-inline-end: 1rem;
+  top: 50%;
+  width: 1.25rem;
+  height: 1.25rem;
+  color: var(--sc-ink);
+  font-size: 1.25rem;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+// ---------------------------------------------------------------------------
+// Table
+// ---------------------------------------------------------------------------
+
+// The table is the one thing on these pages allowed to be wider than the
+// column, so it scrolls inside its own box rather than pushing the page
+// sideways on a narrow screen.
+//
+// `position: relative` is what makes that true. A scroller clips only the
+// absolutely positioned descendants whose containing block is inside it, and
+// every row action carries an `.sc-visually-hidden` label, which is absolute.
+// Without a positioned ancestor here those labels escaped the box, sat at
+// the far end of the unscrolled table and widened the document. A phone then
+// zoomed the whole page out to fit, which also threw the dialogs off screen.
+.table-wrap {
+  position: relative;
+  overflow-x: auto;
+  border: 1px solid var(--sc-line);
+  border-radius: var(--sc-radius-md, 0.75rem);
+  background: var(--sc-surface);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font: var(--mat-sys-body-medium);
+  text-align: left;
+
+  th,
+  td {
+    padding: 0.875rem 1rem;
+    vertical-align: middle;
+  }
+
+  thead th {
+    color: var(--sc-subtle);
+    font: var(--mat-sys-label-medium);
+    font-weight: 600;
+    white-space: nowrap;
+    border-bottom: 1px solid var(--sc-line);
+  }
+
+  tbody tr + tr {
+    border-top: 1px solid var(--sc-line);
+  }
+
+  tbody tr:hover {
+    background: var(--sc-surface-muted);
+  }
+}
+
+.table__date {
+  color: var(--sc-body);
+  white-space: nowrap;
+}
+
+// Left as an ordinary table cell on purpose. `display: flex` here looks like
+// the obvious way to lay the buttons out, but a flex cell does not stretch to
+// the row's height, so it centres its contents inside its own shorter box: the
+// moment one row grows (a cover thumbnail does it) that row's buttons sit low
+// against the rows either side. Keeping the cell a cell lets the
+// `vertical-align: middle` above do the centring, and the buttons line up
+// whatever height the row turns out to be.
+.table__actions {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.table__action {
+  display: inline-grid;
+  place-items: center;
+  vertical-align: middle;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--sc-radius-pill);
+  background: none;
+  color: var(--sc-subtle);
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: var(--sc-blue-050);
+    color: var(--sc-blue-700);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--sc-blue-600);
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .mat-icon {
+    width: 1.25rem;
+    height: 1.25rem;
+    font-size: 1.25rem;
+  }
+}
+
+.table__action + .table__action {
+  margin-inline-start: 0.25rem;
+}
+
+// Each row's actions are drawn twice, by an `ng-template`, and only one cell
+// is ever shown. At full width they close the row. On a phone the last column
+// is a horizontal scroll away, so they open it instead, ruled off from the
+// data by a line down the column.
+//
+// A box shadow rather than a border for the line: the table collapses its
+// borders, and a collapsed border belongs to the grid rather than the cell,
+// so it is drawn at half its width either side of the edge.
+.table__actions--lead {
+  display: none;
+}
+
+@media (max-width: 40rem) {
+  .table__actions--lead {
+    display: table-cell;
+    box-shadow: inset -1px 0 var(--sc-line);
+    text-align: left;
+  }
+
+  .table__actions--end {
+    display: none;
+  }
+
+  // The data starts a little clear of the line rather than against it.
+  .table .table__actions--lead + * {
+    padding-inline-start: 1.25rem;
+  }
+
+  .table td.table__actions--lead {
+    padding-inline: 0.625rem;
+  }
+
+  .table__action + .table__action {
+    margin-inline-start: 0.125rem;
+  }
+}
+
+.table__action--danger:hover:not(:disabled) {
+  background: var(--sc-tint-red);
+  color: var(--sc-danger);
+}
+
+// ---------------------------------------------------------------------------
+// Pills and notes
+// ---------------------------------------------------------------------------
+
+// The base only. Each screen colours its own variants, because a status here
+// and a role there have nothing to say to each other.
+.pill {
+  display: inline-block;
+  padding: 0.125rem 0.625rem;
+  border-radius: var(--sc-radius-pill);
+  font: var(--mat-sys-label-small);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.table-note {
+  margin: 0;
+  color: var(--sc-subtle);
+  font: var(--mat-sys-body-medium);
+}
+
+.table-note--count {
+  font: var(--mat-sys-body-small);
+}

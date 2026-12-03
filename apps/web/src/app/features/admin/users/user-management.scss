@@ -1,0 +1,96 @@
+@use 'styles/tabs';
+
+// What is particular to the user directory. The page header, filter row and
+// table it sits in are in `../../dashboard/dashboard-screen.scss`.
+
+@include tabs.segmented;
+
+// A suspended account stays legible, just plainly not current.
+.table__row--disabled {
+  color: var(--sc-subtle);
+
+  .table__name {
+    text-decoration: line-through;
+  }
+}
+
+.table__user {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  font-weight: 400;
+}
+
+.table__name {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--sc-ink);
+  font-weight: 500;
+}
+
+.table__you {
+  padding: 0.0625rem 0.375rem;
+  border-radius: var(--sc-radius-pill);
+  background: var(--sc-blue-100);
+  color: var(--sc-blue-700);
+  font: var(--mat-sys-label-small);
+}
+
+// `break-word`, not `anywhere`: see `.table__meta` in
+// `municipality-management.scss` for how the other one squeezes a column.
+.table__email {
+  color: var(--sc-subtle);
+  font: var(--mat-sys-body-small);
+  overflow-wrap: break-word;
+}
+
+.pill--role {
+  background: var(--sc-surface-muted);
+  color: var(--sc-body);
+  text-transform: capitalize;
+}
+
+.pill--active {
+  background: var(--sc-tint-green);
+  color: var(--sc-band-green-700);
+}
+
+.pill--suspended {
+  background: var(--sc-tint-red);
+  color: var(--sc-danger);
+}
+
+.pill--pending {
+  background: var(--sc-surface-muted);
+  color: var(--sc-subtle);
+}
+
+// The municipality count. Tabular figures so the column reads as a column,
+// and centred because it is a number rather than a label.
+.table__access {
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.table__access-all {
+  color: var(--sc-subtle);
+}
+
+// An account with nothing assigned can sign in and open nothing, which is a
+// state worth noticing rather than a neutral zero.
+.table__access-none {
+  color: var(--sc-warn, var(--sc-subtle));
+}
+
+// Confirms a row action that leaves nothing new in the table to look at,
+// which today is only the password reset email. Sits where `sc-error` does,
+// in the same colours the auth screens use for a finished task.
+.users__notice {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border-radius: var(--sc-radius-sm);
+  background: var(--sc-tint-green);
+  color: var(--sc-success);
+  font: var(--mat-sys-body-medium);
+}

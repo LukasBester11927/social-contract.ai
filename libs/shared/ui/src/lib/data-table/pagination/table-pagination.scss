@@ -1,0 +1,90 @@
+:host {
+  display: block;
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.pagination__size {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--sc-body);
+  font: var(--mat-sys-body-large);
+}
+
+// A native select rather than `mat-select`. It is four numbers, it wants the
+// platform's own list on a phone, and the overlay a Material select brings
+// would be the heaviest thing on the page.
+.pagination__select {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--sc-line);
+  border-radius: var(--sc-radius-sm);
+  background: var(--sc-surface);
+  color: var(--sc-ink);
+  font: var(--mat-sys-label-large);
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--sc-blue-600);
+    outline-offset: 2px;
+  }
+}
+
+.pagination__pages ul {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pagination__page {
+  display: grid;
+  place-items: center;
+  min-width: 2.5rem;
+  height: 2.5rem;
+  padding: 0 0.5rem;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--sc-body);
+  font: var(--mat-sys-label-large);
+  font-weight: 500;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--sc-blue-050);
+    color: var(--sc-blue-700);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--sc-blue-600);
+    outline-offset: 2px;
+  }
+}
+
+.pagination__page--current,
+.pagination__page--current:hover {
+  background: var(--sc-blue-100);
+  color: var(--sc-blue-700);
+}
+
+.pagination__gap {
+  display: grid;
+  place-items: center;
+  min-width: 2rem;
+  color: var(--sc-subtle);
+}
+
+@media (max-width: 40rem) {
+  .pagination {
+    justify-content: center;
+  }
+}

@@ -1,0 +1,25 @@
+meta {
+  name: Auth
+  seq: 2
+}
+
+docs {
+  The auth contract. Everything here is implemented, but
+  Register is switched off: the route is commented out in
+  `apps/api/src/routes/auth.route.ts`, so it answers 404 and
+  asserts that rather than failing every run. It is kept for
+  the day self-service registration comes back.
+
+  An account starts with an invitation instead. An admin
+  creates one with Admin > Create user, and the token out of
+  the emailed link (Mailpit, http://localhost:8025) goes into
+  the invitationToken variable.
+
+  Flow:
+    1. Preview invitation -> who the link is for, without spending it
+    2. Accept invitation  -> sets the password, creates the account, signs it in
+    3. Login              -> { accessToken } in the body, refresh token in an httpOnly cookie
+    4. Me                 -> bearer accessToken
+    5. Refresh            -> sends the cookie, rotates it, returns a fresh accessToken
+    6. Logout             -> revokes the refresh token and clears the cookie
+}

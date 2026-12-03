@@ -1,0 +1,30 @@
+meta {
+  name: Get metric
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/municipalities/CPT/metrics/water_service_reliability
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+params:query {
+  ~year: 2024/25
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  the evidence tab, one metric at a time. requires a token.
+  `comparison` carries both the mean of municipal scores and
+  the province's own assessed reading, which are different
+  numbers.
+}

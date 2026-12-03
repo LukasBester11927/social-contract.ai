@@ -1,0 +1,551 @@
+// Opening and closing is one width transition and nothing else: every row
+// inside is laid out from the rail's own width, so the labels, the scores and
+// the trailing chevrons are squeezed out by the same tween rather than each
+// being animated on its own. That is also why `padding-inline` stays at
+// `0.875rem` in both states. Holding the left gutter still keeps every icon on
+// the same vertical line from the first frame to the last, so the rail reads
+// as a panel sliding shut over the labels instead of the whole column sliding
+// sideways.
+//
+// The curve is Material's standard easing, which is heavily front loaded: by
+// the halfway mark it has already covered about seven eighths of the distance,
+// and the rest is a settle. That is what the duration is picked against.
+// 260ms measures as roughly 150ms of movement and 110ms of settling, which is
+// long enough for the content column beside it to look like it is being made
+// room for rather than snapped to a new width.
+$rail-ms: 260ms;
+$rail-ease: cubic-bezier(0.2, 0, 0, 1);
+
+// Text is the one thing that must not be caught mid-squeeze, so it leaves
+// ahead of the rail and arrives behind it. 100ms out has the words gone while
+// the rail is still most of its width; the 130ms delay coming back holds them
+// until the gutter is wide enough to print them at full length, instead of
+// ellipsing and un-ellipsing as it widens.
+$label-out: opacity 100ms linear;
+$label-in: opacity 150ms linear 130ms;
+
+// `sticky` rather than the flex stretch `.shell` would otherwise give it: a
+// stretched sidebar matches `.content`'s height exactly, so on a page taller
+// than the viewport the "About"/"Contact"/account footer (pushed down by
+// `.sidebar__nav--bottom`'s auto margin) sit at the bottom of that oversized
+// box rather than the bottom of the screen, leaving a scroll's worth of bare
+// background before reaching them. Pinning the sidebar to the viewport and
+// scrolling its own overflow keeps the footer in view regardless of how long
+// the content column runs.
+.sidebar {
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
+  flex: none;
+  width: 17rem;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: 1.25rem 0.875rem;
+  background: var(--sc-footer-bottom);
+  transition: width $rail-ms $rail-ease;
+}
+
+// The scrolling belongs to the primary list rather than to `.sidebar` itself.
+// The collapse button is positioned outside the rail's right edge, and a
+// non-visible `overflow` on either axis clips both, so an `overflow-y` up
+// there would slice the button in half. This list is the only part that can
+// outgrow the viewport anyway: the municipal group is as long as the register.
+.sidebar__nav:not(.sidebar__nav--bottom) {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.sidebar--collapsed {
+  width: 4.5rem;
+}
+
+// Both paddings land the 1.5rem brand mark on the same centre line the icons
+// below it sit on: 0.875rem of rail plus 0.625rem here is 1.5rem, and 1.5rem
+// of mark leaves 1.5rem on the other side of a 4.5rem rail.
+.sidebar__top {
+  display: flex;
+  align-items: center;
+  padding-inline: 0.375rem;
+  transition: padding-inline $rail-ms $rail-ease;
+}
+
+.sidebar--collapsed .sidebar__top {
+  padding-inline: 0.625rem;
+}
+
+// The collapsed rail shows the mark alone by clipping the whole logo rather
+// than swapping files: `overflow: hidden` here takes the wordmark off as the
+// rail narrows, so it slides away with the transition instead of popping.
+// Being a flex item that clips is also what gives this link a min-width of 0,
+// without which the logo's own width would be a floor on the whole rail.
+.sidebar__brand {
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  text-decoration: none;
+
+  &:focus-visible {
+    outline: 2px solid var(--sc-footer-ink);
+    outline-offset: 4px;
+    border-radius: 0.25rem;
+  }
+}
+
+// The file is 920 by 170 with its 127-wide mark starting 22 in. A 2rem height
+// makes the mark 1.5rem wide, the size the padding above is worked out for,
+// and the negative margin pulls the file's own left inset back so the mark
+// starts at the edge of the box rather than a quarter of a rem inside it.
+.sidebar__brand-logo {
+  flex: none;
+  display: block;
+  height: 2rem;
+  width: auto;
+  margin-left: calc(-2rem * 22 / 170);
+}
+
+// Sits on the sidebar's edge rather than beside the logo, so it reads as a
+// handle for the whole panel and not another item in the nav list.
+.sidebar__collapse {
+  position: absolute;
+  top: 1.5rem;
+  right: -0.75rem;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  // A button carries the user agent's own `1px 6px`, which leaves 10px of
+  // content box inside a 24px circle. The icon is a flex item, so rather than
+  // overflow it was being shrunk to fit and the glyph, still 16px wide, hung
+  // 3px off one side. Centred either way until the chevron started turning,
+  // at which point the overhang changed sides on every click.
+  padding: 0;
+  border: 1px solid var(--sc-line);
+  border-radius: 50%;
+  background: var(--sc-surface);
+  color: var(--sc-blue-600);
+  box-shadow: var(--sc-shadow-card);
+  cursor: pointer;
+
+  .mat-icon {
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+    font-size: 1rem;
+    transition: transform $rail-ms $rail-ease;
+    vertical-align: middle;
+  }
+
+  &:hover {
+    background: var(--sc-blue-050);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--sc-blue-600);
+    outline-offset: 2px;
+  }
+}
+
+// Turning one chevron rather than swapping `chevron_left` for `chevron_right`.
+// The two glyphs are mirror images, so the swap was a frame of nothing
+// happening in the middle of a 220ms slide.
+.sidebar--collapsed .sidebar__collapse .mat-icon {
+  transform: rotate(180deg);
+}
+
+.sidebar__nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sidebar__nav--bottom {
+  margin-top: auto;
+}
+
+// `overflow: hidden` is doing the work here. The row is a fixed 1.5rem icon
+// beside a label that can be squeezed to nothing, and the trailing chevron
+// cannot shrink at all, so as the rail closes the chevron is pushed past the
+// right edge and clipped. Without it the overflow reaches the scrolling nav
+// list above, whose `overflow-y: auto` makes the other axis `auto` too, and a
+// horizontal scrollbar flickers in for the length of the transition.
+.sidebar__link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.625rem 0.75rem;
+  border: none;
+  border-radius: 0.75rem;
+  background: transparent;
+  color: var(--sc-footer-muted);
+  text-decoration: none;
+  font: var(--mat-sys-label-large);
+  font-weight: 500;
+  cursor: pointer;
+  overflow: hidden;
+  transition:
+    gap $rail-ms $rail-ease,
+    padding-inline $rail-ms $rail-ease;
+
+  > .mat-icon {
+    flex: none;
+  }
+
+  span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    transition: $label-in;
+  }
+
+  &:hover:not(:disabled) {
+    background: var(--sc-on-band-fill);
+    color: var(--sc-footer-ink);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--sc-footer-ink);
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+}
+
+// 0.875rem of rail padding plus 0.625rem here puts the icon's left edge
+// 1.5rem in, which is where a 1.5rem icon has to start to sit centred in a
+// 4.5rem rail. Nothing needs re-centring mid-transition as a result.
+.sidebar--collapsed .sidebar__link {
+  gap: 0;
+  padding-inline: 0.625rem;
+
+  span,
+  .sidebar__chevron {
+    opacity: 0;
+    transition: $label-out;
+  }
+}
+
+.sidebar__link--active {
+  background: var(--sc-on-band-fill);
+  color: var(--sc-footer-ink);
+}
+
+.sidebar__group-toggle {
+  justify-content: flex-start;
+}
+
+.sidebar__chevron {
+  flex: none;
+  margin-left: auto;
+  color: var(--sc-footer-muted);
+  transition: $label-in;
+}
+
+// A `0fr` grid row rather than a `max-height` guess. The group holds one row
+// per municipality, so any max-height large enough for the register spends
+// most of the transition animating through empty space and the list looks as
+// though it snaps and then eases. A single-row grid interpolates against the
+// list's real height instead, whatever that turns out to be.
+//
+// The wrapper exists for that: `1fr` collapses one grid item, and the `<ul>`
+// has as many children as there are municipalities.
+.sidebar__subnav-wrap {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition:
+    grid-template-rows $rail-ms $rail-ease,
+    $label-in;
+}
+
+// Collapsing the rail folds the group away rather than deleting it. The rows
+// are indented 2.75rem, which is wider than the whole collapsed rail, so left
+// alone they would sit there as a stack of empty 2.25rem bands.
+.sidebar--collapsed .sidebar__subnav-wrap {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows $rail-ms $rail-ease,
+    $label-out;
+}
+
+.sidebar__subnav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  margin: 0.125rem 0 0;
+  padding: 0;
+  list-style: none;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.sidebar__sublink {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  padding: 0.5rem 0.75rem 0.5rem 2.75rem;
+  border: none;
+  border-radius: 0.75rem;
+  background: transparent;
+  color: var(--sc-footer-muted);
+  text-decoration: none;
+  font: var(--mat-sys-label-large);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--sc-on-band-fill);
+    color: var(--sc-footer-ink);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--sc-footer-ink);
+    outline-offset: 2px;
+  }
+}
+
+.sidebar__sublink--active {
+  background: var(--sc-on-band-fill);
+  color: var(--sc-footer-ink);
+}
+
+.sidebar__score {
+  flex: none;
+  margin-left: auto;
+  padding: 0.0625rem 0.5rem;
+  border-radius: var(--sc-radius-pill);
+  background: var(--sc-on-band-fill);
+  color: var(--sc-footer-ink);
+  font: var(--mat-sys-label-small);
+  font-variant-numeric: tabular-nums;
+}
+
+.sidebar__badge {
+  margin-left: auto;
+  padding: 0.0625rem 0.5rem;
+  border-radius: var(--sc-radius-pill);
+  background: var(--sc-on-band-fill);
+  color: var(--sc-footer-muted);
+  font: var(--mat-sys-label-small);
+  white-space: nowrap;
+}
+
+.sidebar__promo {
+  padding: 1rem;
+  border-radius: var(--sc-radius-md);
+  background: var(--sc-on-band-fill);
+}
+
+.sidebar__promo-title {
+  margin: 0 0 0.375rem;
+  color: var(--sc-footer-ink);
+  font: var(--mat-sys-label-large);
+  font-weight: 600;
+}
+
+.sidebar__promo-body {
+  margin: 0 0 0.875rem;
+  color: var(--sc-footer-muted);
+  font: var(--mat-sys-body-small);
+}
+
+.sidebar__promo-cta {
+  width: 100%;
+}
+
+.sidebar__account {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.5rem 0.75rem;
+  overflow: hidden;
+  transition:
+    gap $rail-ms $rail-ease,
+    padding-inline $rail-ms $rail-ease;
+  border: 0;
+  border-top: 1px solid var(--sc-on-band-divider);
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--sc-on-band-fill);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--sc-footer-ink);
+    outline-offset: -2px;
+  }
+}
+
+// The avatar is 2.25rem and cannot shrink, so the gutter that centres it in a
+// 4.5rem rail is 1.125rem: 0.875rem of that is the rail's own padding, which
+// leaves 0.25rem here.
+.sidebar--collapsed .sidebar__account {
+  gap: 0;
+  padding-inline: 0.25rem;
+
+  .sidebar__account-info,
+  .sidebar__account-chevron {
+    opacity: 0;
+    transition: $label-out;
+  }
+}
+
+.sidebar__avatar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: var(--sc-blue-500);
+  color: var(--sc-on-accent);
+  font: var(--mat-sys-label-medium);
+  font-weight: 600;
+}
+
+.sidebar__account-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  transition: $label-in;
+}
+
+.sidebar__account-name {
+  overflow: hidden;
+  color: var(--sc-footer-ink);
+  font: var(--mat-sys-label-large);
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sidebar__account-email {
+  overflow: hidden;
+  color: var(--sc-footer-muted);
+  font: var(--mat-sys-body-small);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sidebar__account-chevron {
+  flex: none;
+  margin-left: auto;
+  color: var(--sc-footer-muted);
+  transition: $label-in;
+}
+
+// ---------------------------------------------------------------------------
+// Drawer
+// ---------------------------------------------------------------------------
+
+// On a narrow screen `DashboardLayout` takes the rail out of the row and
+// slides it in over the page instead. This replaced an icon-only rail at
+// phone width, which cost a quarter of the screen and hid every municipality
+// link with the labels. Driven by the `--drawer` class rather than a media
+// query of its own, so the CSS and the layout's menu button cannot disagree
+// about the width at which one turns into the other.
+//
+// `visibility` follows the slide out rather than leading it, so the panel is
+// seen leaving; `inert` on the element is what takes it out of the tab order.
+.sidebar--drawer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 40;
+  width: min(18rem, 85vw);
+  height: 100dvh;
+  box-shadow: none;
+  overscroll-behavior: contain;
+  transform: translateX(-100%);
+  visibility: hidden;
+  transition:
+    transform $rail-ms $rail-ease,
+    visibility 0s linear $rail-ms;
+}
+
+.sidebar--drawer.sidebar--open {
+  transform: none;
+  visibility: visible;
+  box-shadow: 0 0 2rem rgb(0 0 0 / 35%);
+  transition: transform $rail-ms $rail-ease;
+}
+
+// Beside the logo in the drawer's own top row, where the thumb that opened
+// the drawer from the top bar's corner already is.
+.sidebar__close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: -0.375rem -0.375rem -0.375rem auto;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--sc-footer-ink);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--sc-on-band-fill);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--sc-footer-ink);
+    outline-offset: -2px;
+  }
+}
+
+// Rows a finger can hit. The desktop rows are sized for a pointer, and the
+// municipal list is a column of them close enough together to mis-tap.
+.sidebar--drawer {
+  .sidebar__link {
+    min-height: 2.75rem;
+  }
+
+  .sidebar__sublink {
+    min-height: 2.75rem;
+    white-space: normal;
+  }
+}
+
+// The rail still opens and closes, it just arrives there in one frame.
+@media (prefers-reduced-motion: reduce) {
+  .sidebar,
+  .sidebar__top,
+  .sidebar__brand,
+  .sidebar__collapse .mat-icon,
+  .sidebar__link,
+  .sidebar__link span,
+  .sidebar__chevron,
+  .sidebar__subnav-wrap,
+  .sidebar__account,
+  .sidebar__account-info,
+  .sidebar__account-chevron {
+    transition: none;
+  }
+
+  .sidebar--drawer,
+  .sidebar--drawer.sidebar--open {
+    transition: none;
+  }
+}

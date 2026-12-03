@@ -1,0 +1,36 @@
+<section class="sc-container results" aria-labelledby="results-heading">
+  <div class="results__head">
+    <h2 class="sc-title results__title" id="results-heading">{{ countLabel() }}</h2>
+  </div>
+
+  @if (errorMessage(); as message) {
+    <p class="results__notice results__notice--error" role="alert">{{ message }}</p>
+  } @else if (items().length > 0) {
+    <!-- `aria-busy` rather than swapping the grid for a spinner: the previous
+         results stay readable while the next page is fetched, which is what
+         keeps the page from jumping on every filter change. -->
+    <div class="results__grid" [attr.aria-busy]="isLoading()">
+      @for (item of items(); track item.code) {
+        <sc-municipality-card [municipality]="item" />
+      }
+    </div>
+
+    @if (meta(); as meta) {
+      @if (meta.totalPages > 1) {
+        <sc-table-pagination
+          class="results__pagination"
+          [page]="meta.page"
+          [totalPages]="meta.totalPages"
+          [pageSize]="meta.pageSize"
+          [pageSizeOptions]="[]"
+          label="Results"
+          (pageChange)="pageChange.emit($event)"
+        />
+      }
+    }
+  } @else if (!isLoading()) {
+    <p class="results__notice">
+      No municipalities match those filters. Try a broader search.
+    </p>
+  }
+</section>

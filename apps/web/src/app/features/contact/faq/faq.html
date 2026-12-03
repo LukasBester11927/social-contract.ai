@@ -1,0 +1,42 @@
+<ul class="faq">
+  @for (item of items(); track item.id) {
+    <li class="faq__item">
+      <h3 class="faq__question">
+        <button
+          type="button"
+          class="faq__trigger"
+          [id]="item.id + '-question'"
+          [attr.aria-expanded]="isOpen(item.id)"
+          [attr.aria-controls]="item.id + '-answer'"
+          (click)="toggle(item.id)"
+        >
+          <span>{{ item.question }}</span>
+          <span class="faq__toggle" aria-hidden="true">
+            <mat-icon>{{ isOpen(item.id) ? 'remove' : 'add' }}</mat-icon>
+          </span>
+        </button>
+      </h3>
+
+      @if (isOpen(item.id)) {
+        <div
+          class="faq__answer"
+          role="region"
+          [id]="item.id + '-answer'"
+          [attr.aria-labelledby]="item.id + '-question'"
+        >
+          @for (paragraph of item.answer; track $index) {
+            <p>
+              @for (part of paragraph; track $index) {
+                @if (part.path) {
+                  <a [routerLink]="part.path">{{ part.text }}</a>
+                } @else {
+                  <sc-brand-text [text]="part.text" />
+                }
+              }
+            </p>
+          }
+        </div>
+      }
+    </li>
+  }
+</ul>

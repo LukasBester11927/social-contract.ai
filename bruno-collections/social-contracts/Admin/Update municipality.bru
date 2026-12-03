@@ -1,0 +1,57 @@
+meta {
+  name: Update municipality
+  type: http
+  seq: 16
+}
+
+patch {
+  url: {{baseUrl}}/admin/municipalities/{{municipalityId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "isPublished": true
+  }
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  changes a municipality's details, or takes it on and off
+  the public register with isPublished.
+
+  json, not multipart, because no file comes with it.
+  uploading readings for a municipality that already exists
+  is the import route below, which answers with a
+  row-by-row verdict a PATCH has no room for.
+
+  every field is optional and at least one has to be
+  present: a request that silently does nothing and answers
+  200 is how a client with a typo in a field name goes
+  unnoticed. name, province, type, district, seatTown,
+  websiteUrl, mapUrl, latitude, longitude, population,
+  householdCount, summary and isPublished. all but the first
+  three take null to clear them.
+
+  renaming carries through to the index scope's display
+  name, which is what the publication filter and the enquiry
+  queue label a place with. letting the two drift renames
+  the municipality on one screen and not on three others.
+
+  demarcationCode and slug are not accepted. both are public
+  identifiers, and a link already handed out has to keep
+  working. correcting either means creating the row again.
+
+  isPublished false is the answer for withdrawing a
+  municipality that has data. the readings, the scores and
+  the audit trail all stay; it simply stops appearing
+  anywhere a visitor can reach.
+}

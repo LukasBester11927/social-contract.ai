@@ -1,0 +1,41 @@
+<div class="verify">
+  <button type="button" class="verify__close" aria-label="Close" (click)="close()">
+    <mat-icon aria-hidden="true">close</mat-icon>
+  </button>
+
+  <div class="verify__panel">
+    <span class="verify__badge" aria-hidden="true">
+      <mat-icon>mail_outline</mat-icon>
+    </span>
+
+    <h1 class="verify__heading">Verify your email</h1>
+
+    <p class="verify__body">
+      Check your inbox for an email from us.<br />
+      Click on the button in the email to proceed.
+    </p>
+
+    @if (email(); as account) {
+      <p class="verify__address">We sent it to {{ account.email }}</p>
+    }
+
+    <button
+      type="button"
+      class="verify__resend"
+      [disabled]="state() === 'sending'"
+      (click)="resend()"
+    >
+      {{ state() === 'sending' ? 'Sending...' : 'Resend email' }}
+    </button>
+
+    @if (state() === 'sent') {
+      <p class="verify__note" role="status">
+        Sent. It can take a minute to arrive, and it may be in your spam folder.
+      </p>
+    }
+
+    @if (state() === 'failed') {
+      <p class="verify__note verify__note--error" role="alert">{{ errorMessage() }}</p>
+    }
+  </div>
+</div>

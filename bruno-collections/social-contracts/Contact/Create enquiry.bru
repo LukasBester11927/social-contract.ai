@@ -1,0 +1,38 @@
+meta {
+  name: Create enquiry
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/contact-enquiries
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "fullName": "Thandi Nkosi",
+    "email": "thandi@example.co.za",
+    "organisation": "Eastern Cape Development Agency",
+    "subject": "Data access for research",
+    "message": "We would like to discuss access to the underlying metric data for a research project.",
+    "enquiryType": "data",
+    "sourcePage": "/contact",
+    "consentGiven": true,
+    "captchaToken": "any-token-passes-with-google-test-keys"
+  }
+}
+
+assert {
+  res.status: eq 201
+}
+
+docs {
+  the contact form. rate limited to five per IP per hour.
+  `consentGiven` must be true: POPIA makes consent the lawful
+  basis for holding the submitter's contact details.
+  `captchaToken` is the reCAPTCHA widget's token. With Google's test
+  keys from .env.example any non-empty string passes; with real keys
+  this request needs a token from the browser, single use.
+}

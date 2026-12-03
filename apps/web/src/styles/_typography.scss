@@ -1,0 +1,55 @@
+// Section and page headings for the public site.
+//
+// Global because the same three-part opening (eyebrow, title, lead) heads the
+// home page's metrics band, the contact page and every editorial page after
+// it. Declaring the type scale once is what stops the fourth page inventing a
+// fifth heading size.
+
+.sc-eyebrow {
+  margin: 0 0 0.75rem;
+  color: var(--sc-blue-600);
+  font: var(--mat-sys-label-large);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.sc-title {
+  margin: 0 0 1.5rem;
+  color: var(--sc-ink);
+  font-size: clamp(1.875rem, 3.5vw, 2.75rem);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+// A page's own `h1`, a step up from the section titles below it.
+.sc-title--page {
+  font-size: clamp(2.25rem, 4.5vw, 3.5rem);
+}
+
+.sc-lead {
+  margin: 0;
+  color: var(--sc-body);
+  font: var(--mat-sys-title-medium);
+  font-weight: 400;
+}
+
+// Prose that runs long enough to need a measure, such as the contact page's
+// opening paragraph. Around 60 characters a line.
+.sc-lead--measured {
+  max-width: 34rem;
+}
+
+// The product's name where it appears in running prose. Set in brand blue on
+// a soft highlighter stroke so it reads as a name rather than a URL, and kept
+// on one line so "social-contract." never wraps away from its "ai".
+// `BrandText` applies it to copy that lives in TypeScript strings.
+.sc-brand-name {
+  padding-inline: 0.1em;
+  color: var(--sc-blue-600);
+  font-weight: 600;
+  white-space: nowrap;
+  background: linear-gradient(transparent 62%, var(--sc-blue-100) 62%);
+  border-radius: 0.125em;
+}

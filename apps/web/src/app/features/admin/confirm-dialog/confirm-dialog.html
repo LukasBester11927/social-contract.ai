@@ -1,0 +1,34 @@
+<h2 class="dialog__title" id="confirm-dialog-title">{{ options.title }}</h2>
+
+@if (options.facts?.length) {
+  <dl class="dialog__facts">
+    @for (fact of options.facts; track fact.label) {
+      <dt>{{ fact.label }}</dt>
+      <dd>{{ fact.value }}</dd>
+    }
+  </dl>
+}
+
+<p class="dialog__body">{{ options.body }}</p>
+
+@if (options.note) {
+  <p class="dialog__note" role="note">
+    <mat-icon aria-hidden="true">info_outline</mat-icon>
+    <span>{{ options.note }}</span>
+  </p>
+}
+
+<!-- Cancel comes first, so it is what `first-tabbable` focuses: Enter on a
+     dialog that has just opened should not be the thing that suspends. -->
+<div class="dialog__actions">
+  <button type="button" class="sc-btn sc-btn--ghost" (click)="cancel()">Cancel</button>
+  <button
+    type="button"
+    class="sc-btn"
+    [class.sc-btn--danger]="options.tone === 'danger'"
+    [class.sc-btn--primary]="options.tone !== 'danger'"
+    (click)="confirm()"
+  >
+    {{ options.confirmLabel }}
+  </button>
+</div>

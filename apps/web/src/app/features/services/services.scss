@@ -1,0 +1,18 @@
+.intro {
+  background: var(--sc-canvas);
+}
+
+.intro__inner {
+  padding-block: clamp(3rem, 7vw, 5rem) clamp(1.5rem, 4vw, 2.5rem);
+}
+
+// Held short so the heading breaks into two lines rather than one very long
+// one at desktop width. The lead runs wider than `sc-lead--measured` because
+// it sits alone above a wide grid, not beside anything.
+.intro__title {
+  max-width: 46rem;
+}
+
+.intro__lead {
+  max-width: 42rem;
+}

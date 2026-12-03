@@ -1,0 +1,85 @@
+<header class="header__bar">
+  <div class="header__bar-inner">
+    <sc-brand-mark />
+
+    <nav class="header__nav" aria-label="Primary">
+      @for (link of navLinks; track link.label) {
+        <a
+          class="header__nav-link"
+          [routerLink]="link.path"
+          routerLinkActive="header__nav-link--active"
+          >{{ link.label }}</a
+        >
+      }
+    </nav>
+
+    <div class="header__actions">
+      <button
+        type="button"
+        class="header__chip header__country"
+        [matMenuTriggerFor]="countryMenu"
+        aria-label="Change country"
+      >
+        <sc-flag-za />
+        <span>{{ countryCode }}</span>
+        <mat-icon class="header__chevron">expand_more</mat-icon>
+      </button>
+
+      <mat-menu #countryMenu="matMenu">
+        <button mat-menu-item type="button" aria-current="true">
+          <mat-icon>check</mat-icon>
+          <span>South Africa</span>
+        </button>
+      </mat-menu>
+
+      @if (signedIn()) {
+        <button
+          type="button"
+          class="header__chip header__account"
+          [matMenuTriggerFor]="accountMenu"
+          [attr.aria-label]="'Account menu for ' + accountLabel()"
+        >
+          <span class="header__avatar" aria-hidden="true">{{
+            accountLabel().charAt(0).toUpperCase()
+          }}</span>
+          <span class="header__account-name">{{ accountLabel() }}</span>
+          <mat-icon class="header__chevron">expand_more</mat-icon>
+        </button>
+
+        <mat-menu #accountMenu="matMenu">
+          <a mat-menu-item routerLink="/dashboard">
+            <mat-icon>space_dashboard</mat-icon>
+            <span>Dashboard</span>
+          </a>
+          <button mat-menu-item type="button" (click)="signOut()">
+            <mat-icon>logout</mat-icon>
+            <span>Sign out</span>
+          </button>
+        </mat-menu>
+      } @else {
+        <a class="sc-btn sc-btn--primary header__auth" routerLink="/login">Log in</a>
+      }
+
+      <button
+        type="button"
+        class="header__chip header__icon-chip header__burger"
+        [matMenuTriggerFor]="mobileMenu"
+        aria-label="Open navigation"
+      >
+        <mat-icon>menu</mat-icon>
+      </button>
+
+      <mat-menu #mobileMenu="matMenu">
+        @for (link of navLinks; track link.label) {
+          <a mat-menu-item [routerLink]="link.path">{{ link.label }}</a>
+        }
+        @if (signedIn()) {
+          <a mat-menu-item routerLink="/dashboard">Dashboard</a>
+          <button mat-menu-item type="button" (click)="signOut()">Sign out</button>
+        } @else {
+          <a mat-menu-item routerLink="/login">Log in</a>
+        }
+      </mat-menu>
+    </div>
+  </div>
+</header>

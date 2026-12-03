@@ -1,0 +1,81 @@
+<header class="pillar-header">
+  <h2 class="pillar-header__title">{{ heading() }}</h2>
+  <!-- Beside the heading rather than inside it, or the button's name would be
+       read out as part of the heading. -->
+  @if (definition(); as definition) {
+    <sc-info-tip
+      class="pillar-header__info"
+      [text]="definition"
+      [subject]="heading()"
+    />
+  }
+  @if (period(); as period) {
+    <span class="pillar-header__period">{{ period.label }}</span>
+  }
+  @if (pillar()?.assessment; as assessment) {
+    <span class="pillar-header__assessment">{{ assessment }}</span>
+  }
+</header>
+
+@if (loading() && !pillar()) {
+  <p class="card card__empty" aria-live="polite">Loading...</p>
+} @else {
+  <div class="scores-row">
+    <article class="card">
+      <h3 class="card__title">Metric Scores</h3>
+      @if (bars().length > 0) {
+        <sc-score-bars [bars]="bars()" [label]="heading() + ' metrics'" />
+      } @else {
+        <p class="card__empty">
+          No metric readings have been imported for this pillar yet.
+        </p>
+      }
+    </article>
+
+    <section class="stat-column" aria-label="Pillar summary">
+      @for (tile of summary(); track tile.label) {
+        <sc-stat-tile [label]="tile.label" [value]="tile.value" />
+      }
+    </section>
+  </div>
+
+  @if (sourced().length > 0) {
+    <article class="card">
+      <h3 class="card__title">Data Sources</h3>
+      <dl class="source-list">
+        @for (metric of sourced(); track metric.code) {
+          <div class="source-list__row">
+            <dt class="source-list__metric">
+              {{ metric.name }}
+              @if (metric.evidenceReference) {
+                <span class="source-list__ref">{{ metric.evidenceReference }}</span>
+              }
+            </dt>
+            @if (metric.sourceReference) {
+              <dd>{{ metric.sourceReference }}</dd>
+            }
+            @if (metric.scoreNote) {
+              <dd class="source-list__note">{{ metric.scoreNote }}</dd>
+            }
+          </div>
+        }
+      </dl>
+    </article>
+  }
+
+  <section class="prose-row">
+    <article class="card">
+      <h3 class="card__title">Key Takeaways</h3>
+      <p class="card__body" [class.card__empty]="!takeaways()">
+        {{ takeaways() ?? notStated }}
+      </p>
+    </article>
+
+    <article class="card">
+      <h3 class="card__title">Right of Reply</h3>
+      <p class="card__body" [class.card__empty]="!rightOfReply()">
+        {{ rightOfReply() ?? notStated }}
+      </p>
+    </article>
+  </section>
+}

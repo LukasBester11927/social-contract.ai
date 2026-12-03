@@ -1,0 +1,72 @@
+:host {
+  display: block;
+  background: var(--sc-canvas);
+}
+
+.grid {
+  display: grid;
+  gap: clamp(2.5rem, 5vw, 3.75rem) 4rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding-block: clamp(2.5rem, 6vw, 4rem);
+}
+
+// The `1fr` on the body row is what pins every link to the bottom of its row.
+// Without it a card with two lines of copy hangs its link a line higher than
+// its neighbours, which is visible straight across a three-wide grid.
+.card {
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  gap: 0.75rem;
+}
+
+.card__icon {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  margin-bottom: 0.5rem;
+  border-radius: 50%;
+  background: var(--sc-blue-100);
+  color: var(--sc-blue-600);
+
+  .mat-icon {
+    width: 1.5rem;
+    height: 1.5rem;
+    font-size: 1.5rem;
+  }
+}
+
+.card__title {
+  margin: 0;
+  color: var(--sc-ink);
+  font: var(--mat-sys-headline-small);
+  font-weight: 500;
+}
+
+.card__body {
+  margin: 0 0 0.5rem;
+  max-width: 24rem;
+  color: var(--sc-body);
+  font: var(--mat-sys-body-large);
+}
+
+// Reads as the same line as the arrow links beside it, minus the affordance.
+.card__soon {
+  margin: 0;
+  color: var(--sc-body);
+  font: var(--mat-sys-label-large);
+  font-weight: 500;
+}
+
+@media (max-width: 64rem) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.5rem;
+  }
+}
+
+@media (max-width: 40rem) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}

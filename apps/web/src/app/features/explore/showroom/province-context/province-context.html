@@ -1,0 +1,54 @@
+<sc-preview-frame title="Provincial overview" [note]="'Live data'">
+  <div class="legend" aria-hidden="true">
+    <span class="legend__key legend__key--assessed">Provincial SCI</span>
+    <span class="legend__key legend__key--average">Municipal average</span>
+  </div>
+
+  @if (rows().length > 0) {
+    <ul class="provinces">
+      @for (row of rows(); track row.abbreviation) {
+        <li class="province">
+          <a
+            class="province__name"
+            routerLink="/explore"
+            [queryParams]="{ province: row.abbreviation }"
+          >
+            {{ row.name }}
+          </a>
+          <span class="province__count"
+            >{{ row.scored }} of {{ row.total }} scored</span
+          >
+
+          <div class="province__bars">
+            <span class="bar">
+              <span class="bar__track">
+                <span
+                  class="bar__fill bar__fill--assessed"
+                  [style.width.%]="row.assessed ?? 0"
+                ></span>
+              </span>
+              <span class="bar__value">
+                <span class="sc-visually-hidden">Provincial SCI</span>
+                {{ row.assessed ?? '-' }}
+              </span>
+            </span>
+            <span class="bar">
+              <span class="bar__track">
+                <span
+                  class="bar__fill bar__fill--average"
+                  [style.width.%]="row.average ?? 0"
+                ></span>
+              </span>
+              <span class="bar__value">
+                <span class="sc-visually-hidden">Municipal average</span>
+                {{ row.average ?? '-' }}
+              </span>
+            </span>
+          </div>
+        </li>
+      }
+    </ul>
+  } @else {
+    <p class="empty">Loading provinces...</p>
+  }
+</sc-preview-frame>

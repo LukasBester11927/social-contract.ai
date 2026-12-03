@@ -1,0 +1,80 @@
+<!-- The scroller is a separate element from the card so the rounded corners
+     and the shadow stay put while the columns slide underneath them. -->
+<div class="table__scroll" [class.table__scroll--busy]="loading()">
+  <table class="table" [attr.aria-label]="label()" [attr.aria-busy]="loading()">
+    <thead>
+      <tr>
+        @for (column of columns(); track column.key) {
+          <th
+            scope="col"
+            [style.width]="column.width"
+            [attr.data-align]="column.align ?? 'start'"
+          >
+            <span [class.table__sr-only]="column.headerHidden">{{
+              column.header
+            }}</span>
+          </th>
+        }
+      </tr>
+    </thead>
+
+    <tbody>
+      @for (row of rows(); track rowKey()(row)) {
+        <tr>
+          @for (column of columns(); track column.key) {
+            @let cell = column.cell(row);
+
+            <td [attr.data-align]="column.align ?? 'start'">
+              @switch (cell.kind) {
+                @case ('text') {
+                  <span class="table__text" [attr.data-tone]="asText(cell).tone">{{
+                    asText(cell).text
+                  }}</span>
+                }
+                @case ('pill') {
+                  <span class="table__pill">{{ asPill(cell).text }}</span>
+                }
+                @case ('trend') {
+                  <span
+                    class="table__trend"
+                    [attr.data-direction]="asTrend(cell).direction"
+                  >
+                    <mat-icon aria-hidden="true">{{
+                      trendIcons[asTrend(cell).direction]
+                    }}</mat-icon>
+                    <span class="table__sr-only">{{ asTrend(cell).label }}</span>
+                  </span>
+                }
+                @case ('link') {
+                  <a
+                    class="table__open"
+                    [routerLink]="asLink(cell).path"
+                    [attr.aria-label]="asLink(cell).label"
+                  >
+                    <mat-icon aria-hidden="true">call_made</mat-icon>
+                  </a>
+                }
+                @case ('score') {
+                  <span
+                    class="table__score"
+                    [style.background]="asScore(cell).colour"
+                    >{{ asScore(cell).text }}</span
+                  >
+                }
+                @default {
+                  <span class="table__empty-cell" aria-hidden="true">-</span>
+                }
+              }
+            </td>
+          }
+        </tr>
+      } @empty {
+        <tr>
+          <td class="table__nothing" [attr.colspan]="columns().length">
+            {{ emptyMessage() }}
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

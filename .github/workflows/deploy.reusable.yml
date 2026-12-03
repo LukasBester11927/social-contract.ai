@@ -1,0 +1,372 @@
+name: Deploy (reusable)
+
+# The one implementation of a deploy, called by deploy-sandbox.yml and
+# deploy-production.yml. Those two decide WHEN and WHO; this decides HOW, so the
+# environments cannot drift apart in what a deploy actually does.
+#
+# Three jobs, in order:
+#
+#   check   lint, typecheck and every test suite against a real Postgres. A
+#           build that fails its own tests is not worth an afternoon of QA, and
+#           is worth even less in front of the client.
+#   api     builds the arm64 image (or reuses it, when this commit was already
+#           built for the other environment), rolls the ECS service onto it and
+#           waits for it to stabilise.
+#   web     builds the Angular app with the environment's own configuration and
+#           publishes it to S3 and CloudFront.
+#
+# web waits for api on purpose. The SPA is the client of the API, so a new build
+# of the web app must not go live in front of an API that does not yet have the
+# endpoints it calls. The reverse (new API, old SPA for a minute) is the shape
+# every change is already expected to survive.
+#
+# AWS ACCESS. No stored credentials. Both deploy jobs assume one of the
+# platform's two deploy roles through GitHub's OIDC provider, which trust this
+# repository by ID (platform/terraform.tfvars, github_deploy_repositories; see
+# deploy-sandbox.yml for why not by name):
+#
+#   sandbox     AWS_DEPLOY_ROLE_ARN_SANDBOX  any ref; sandbox cluster and
+#                                            mnr-shared-ui-*-sandbox only
+#   production  AWS_DEPLOY_ROLE_ARN_PROD     ONLY from a job inside the
+#                                            shared-services-production-deploy
+#                                            GitHub Environment; production
+#                                            cluster and mnr-shared-ui-*-production
+#
+# So `github_environment` below is not a label. For production it is the
+# subject claim the role's trust policy matches on, and a typo fails the
+# assume rather than deploying anywhere.
+
+on:
+  workflow_call:
+    inputs:
+      environment:
+        description: 'sandbox or production. Selects the deploy role, the cluster, the web build configuration and the registry entry.'
+        required: true
+        type: string
+      github_environment:
+        description: 'GitHub Environment the deploy jobs run in. production MUST be shared-services-production-deploy.'
+        required: true
+        type: string
+      git_ref:
+        description: 'Commit to build and deploy. Blank means the commit the caller was triggered on.'
+        required: false
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+env:
+  AWS_REGION: af-south-1
+  APPLICATION: social-contract
+  ECR_REPOSITORY: social-contract-api
+  SSM_PREFIX: /mnr/platform/shared
+  # The Nx daemon has no supervisor on a runner and only slows a one-shot run.
+  NX_DAEMON: 'false'
+
+jobs:
+  check:
+    name: Lint, typecheck and test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    # The API suites skip themselves when no database answers, which would let
+    # this job go green having tested almost nothing. A real Postgres 17, the
+    # version both shared instances run, is what makes them count.
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: social_contracts
+          POSTGRES_PASSWORD: social_contracts
+          POSTGRES_DB: social_contracts
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U social_contracts"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      TEST_DATABASE_URL: postgresql://social_contracts:social_contracts@localhost:5432/social_contracts_test
+      # Only for the migrator that db:test:setup runs, which loads env.ts and so
+      # wants both keys. The suites pin their own (apps/api/src/test-setup.ts).
+      JWT_ACCESS_SECRET: ci-only-access-secret-0123456789abcdef
+      JWT_REFRESH_SECRET: ci-only-refresh-secret-0123456789abcdef
+
+    steps:
+      - name: Check out ${{ inputs.git_ref || github.ref_name }}
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ inputs.git_ref || github.sha }}
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Punctuation
+        # The repo bans em-dashes and friends (CLAUDE.md). lint-staged only sees
+        # what a contributor staged, so a commit made with --no-verify slips
+        # past it; this does not.
+        run: npm run lint:punctuation
+
+      - name: Create and migrate the test database
+        run: npm run db:test:setup
+
+      - name: Lint, typecheck and test
+        run: npx nx run-many -t lint typecheck test -p api web shared-api-types shared-ui
+
+  api:
+    name: API
+    needs: check
+
+    environment:
+      name: ${{ inputs.github_environment }}
+      url: ${{ steps.summary.outputs.api_url }}
+
+    # The task definition is ARM64 (Graviton, per the hosting Standard), so the
+    # image must be too. A native ARM runner builds it in normal time; QEMU
+    # emulation of an Nx build is several times slower.
+    runs-on: ${{ vars.ARM_RUNNER || 'ubuntu-24.04-arm' }}
+
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Check out ${{ inputs.git_ref || github.ref_name }}
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ inputs.git_ref || github.sha }}
+
+      - name: Resolve the deploy role
+        id: role
+        # Before configure-aws-credentials, which reports an empty
+        # role-to-assume as an invalid ARN and reads like a broken pipeline
+        # rather than an unset variable.
+        run: |
+          case "${{ inputs.environment }}" in
+            production)
+              role="${{ vars.AWS_DEPLOY_ROLE_ARN_PROD }}"
+              name=AWS_DEPLOY_ROLE_ARN_PROD
+              output=github_deploy_prod_role_arn
+              ;;
+            sandbox)
+              role="${{ vars.AWS_DEPLOY_ROLE_ARN_SANDBOX }}"
+              name=AWS_DEPLOY_ROLE_ARN_SANDBOX
+              output=github_deploy_sandbox_role_arn
+              ;;
+            *)
+              echo "::error::environment must be sandbox or production, got '${{ inputs.environment }}'."
+              exit 1
+              ;;
+          esac
+          if [ -z "$role" ]; then
+            echo "::error::Repository variable $name is not set." \
+                 "Take it from the platform stack: terraform output -raw $output"
+            exit 1
+          fi
+          echo "arn=$role" >> "$GITHUB_OUTPUT"
+
+      - name: Image tag
+        id: tag
+        # The short SHA of what is actually being built, which for a rollback is
+        # git_ref and not the commit the workflow was dispatched from.
+        run: echo "tag=$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Configure AWS credentials via OIDC
+        uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4.3.1
+        with:
+          role-to-assume: ${{ steps.role.outputs.arn }}
+          aws-region: ${{ env.AWS_REGION }}
+          role-session-name: gha-api-${{ inputs.environment }}-${{ github.run_id }}
+
+      - name: Log in to Amazon ECR
+        uses: aws-actions/amazon-ecr-login@d539f0932e70871a027e9d5a9d8fc38589180a64 # v2.1.6
+
+      - name: Resolve the repository URL from the platform layer
+        id: repo
+        # From SSM rather than rebuilt from an account id, so there is one
+        # source of truth for where images go.
+        run: |
+          url=$(aws ssm get-parameter \
+            --name "${SSM_PREFIX}/ecr/${ECR_REPOSITORY}/repository-url" \
+            --query Parameter.Value --output text)
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+
+      - name: Image already pushed?
+        id: exists
+        # One repository serves both environments and the image is the same in
+        # each: everything that differs is in the task definition. So a commit
+        # already deployed to sandbox goes to production as the image QA saw,
+        # not a rebuild of it. A rollback, or a re-run after the deploy step
+        # failed, is the same case.
+        run: |
+          if aws ecr describe-images --repository-name "${ECR_REPOSITORY}" \
+              --image-ids "imageTag=${{ steps.tag.outputs.tag }}" >/dev/null 2>&1; then
+            echo "build=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up Docker Buildx
+        if: steps.exists.outputs.build == 'true'
+        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
+
+      - name: Build and push
+        if: steps.exists.outputs.build == 'true'
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
+        with:
+          context: .
+          file: ./apps/api/Dockerfile
+          platforms: linux/arm64
+          push: true
+          # The SHA is what gets deployed and what a rollback names. `latest` is
+          # what Terraform's own task definition points at, so a fresh apply of
+          # the app stack starts from the newest build rather than a stale one.
+          tags: |
+            ${{ steps.repo.outputs.url }}:${{ steps.tag.outputs.tag }}
+            ${{ steps.repo.outputs.url }}:latest
+          # Layer cache in the registry. Without it every run reinstalls the
+          # whole workspace's dependencies inside the image from scratch.
+          cache-from: type=registry,ref=${{ steps.repo.outputs.url }}:buildcache
+          cache-to: type=registry,ref=${{ steps.repo.outputs.url }}:buildcache,mode=max
+          provenance: false
+
+      - name: Deploy
+        # The same script `make deploy` runs, so a manual deploy and this one
+        # cannot drift apart. It swaps only the image on the live task
+        # definition, registers the revision and waits for the service to be
+        # stable; the circuit breaker rolls back a task that will not start.
+        run: infra/scripts/deploy.sh "${{ inputs.environment }}" "${{ steps.tag.outputs.tag }}"
+
+      - name: Summary
+        id: summary
+        if: always()
+        # `if ...; then ... fi` rather than `[ -n "$host" ] && ...`: this step
+        # runs after a failure too, when $host is empty, and an AND-OR list
+        # ending the script would fail the step and put a second, misleading red
+        # X on the job.
+        run: |
+          host=$(aws ssm get-parameter \
+            --name "/mnr/platform/apps/${APPLICATION}/${{ inputs.environment }}/api-hostname" \
+            --query Parameter.Value --output text 2>/dev/null || echo "")
+          if [ -n "$host" ]; then
+            echo "api_url=https://$host/api/health" >> "$GITHUB_OUTPUT"
+          fi
+          {
+            echo "### API deploy"
+            echo
+            echo "| | |"
+            echo "|---|---|"
+            echo "| Environment | \`${{ inputs.environment }}\` |"
+            echo "| Image tag | \`${{ steps.tag.outputs.tag }}\` |"
+            echo "| Built | ${{ steps.exists.outputs.build }} |"
+            if [ -n "$host" ]; then
+              echo "| Health | https://$host/api/health |"
+            else
+              echo "| | _could not read the API hostname from the registry; see the first failed step above_ |"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  web:
+    name: Web
+    needs: api
+    environment:
+      name: ${{ inputs.github_environment }}
+      url: ${{ steps.summary.outputs.ui_url }}
+
+    # A static build, so the runner's architecture does not matter.
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Check out ${{ inputs.git_ref || github.ref_name }}
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ inputs.git_ref || github.sha }}
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Build
+        # The configuration has the environment's name and swaps in
+        # environment.<env>.ts, which is what bakes the API's absolute URL into
+        # the bundle. deploy-web.sh checks that URL against the registry, and
+        # the robots tag against the environment, before anything is uploaded.
+        run: npx nx run web:build:${{ inputs.environment }}
+
+      - name: Resolve the deploy role
+        id: role
+        run: |
+          case "${{ inputs.environment }}" in
+            production)
+              role="${{ vars.AWS_DEPLOY_ROLE_ARN_PROD }}"
+              name=AWS_DEPLOY_ROLE_ARN_PROD
+              output=github_deploy_prod_role_arn
+              ;;
+            sandbox)
+              role="${{ vars.AWS_DEPLOY_ROLE_ARN_SANDBOX }}"
+              name=AWS_DEPLOY_ROLE_ARN_SANDBOX
+              output=github_deploy_sandbox_role_arn
+              ;;
+            *)
+              echo "::error::environment must be sandbox or production, got '${{ inputs.environment }}'."
+              exit 1
+              ;;
+          esac
+          if [ -z "$role" ]; then
+            echo "::error::Repository variable $name is not set." \
+                 "Take it from the platform stack: terraform output -raw $output"
+            exit 1
+          fi
+          echo "arn=$role" >> "$GITHUB_OUTPUT"
+
+      - name: Configure AWS credentials via OIDC
+        uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4.3.1
+        with:
+          role-to-assume: ${{ steps.role.outputs.arn }}
+          aws-region: ${{ env.AWS_REGION }}
+          role-session-name: gha-web-${{ inputs.environment }}-${{ github.run_id }}
+
+      - name: Publish
+        # The same script `make web-deploy` runs.
+        run: infra/scripts/deploy-web.sh "${{ inputs.environment }}" dist/apps/web/browser
+
+      - name: Summary
+        id: summary
+        if: always()
+        run: |
+          host=$(aws ssm get-parameter \
+            --name "/mnr/platform/apps/${APPLICATION}/${{ inputs.environment }}/ui-hostname" \
+            --query Parameter.Value --output text 2>/dev/null || echo "")
+          if [ -n "$host" ]; then
+            echo "ui_url=https://$host" >> "$GITHUB_OUTPUT"
+          fi
+          {
+            echo "### Web deploy"
+            echo
+            echo "| | |"
+            echo "|---|---|"
+            echo "| Environment | \`${{ inputs.environment }}\` |"
+            echo "| Ref | \`${{ inputs.git_ref || github.sha }}\` |"
+            if [ -n "$host" ]; then
+              echo "| URL | https://$host |"
+            else
+              echo "| | _could not read the web hostname from the registry; see the first failed step above_ |"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,78 @@
+meta {
+  name: Create municipality
+  type: http
+  seq: 15
+}
+
+post {
+  url: {{baseUrl}}/admin/municipalities
+  body: multipartForm
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:multipart-form {
+  name: Swartland
+  demarcationCode: WC015
+  province: WC
+  type: local
+  ~data: @file(/absolute/path/to/readings.xlsx)
+  ~year: 2024/25
+  ~district: DC1
+  ~seatTown: Malmesbury
+  ~websiteUrl: https://www.swartland.org.za
+  ~latitude: -33.460000
+  ~longitude: 18.730000
+  ~population: 133762
+  ~householdCount: 34000
+  ~summary: A local municipality in the West Coast district.
+  ~isPublished: false
+}
+
+assert {
+  res.status: eq 201
+}
+
+docs {
+  adds a municipality to the register and, in the same
+  request, writes the index_scope every reading and score
+  hangs off. a municipality without that scope is a
+  dashboard nothing can ever be put on, and until this route
+  existed only the seed wrote one.
+
+  multipart/form-data, because the optional spreadsheet of
+  readings comes with it in the "data" part with the period
+  it covers in "year". .xlsx, .xlsm or .csv, up to 5MB, the
+  same columns the import route below reads.
+
+  unlike a publication's PDF the file really is optional. a
+  municipality is a register entry first and a dashboard
+  second, and the demarcation details are usually known
+  months before anybody has numbers for the place.
+
+  name, demarcationCode, province and type are required.
+  province takes either spelling of the code, WC or ZA-WC,
+  and type is a municipality_type.code: metro, local or
+  district. isPublished defaults to false, so a half-filled
+  entry is never on the public register.
+
+  the answer is { municipality, import }. import is null
+  when no file came, and otherwise the same verdict the
+  import route returns, rejected included: a file whose rows
+  are wrong still leaves the municipality, because the
+  details somebody typed are worth keeping and a corrected
+  sheet is uploaded again.
+
+  what does not leave a municipality behind is a period that
+  names nothing, or a file that cannot be read as a sheet at
+  all. both are checked before anything is written and come
+  back as a 400.
+
+  409 when the demarcation code is already in the register,
+  or when the address derived from the name is taken. the
+  slug is derived and is not sent; passing one explicitly is
+  the way out of the second case.
+}

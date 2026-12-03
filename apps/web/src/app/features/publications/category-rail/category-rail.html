@@ -1,0 +1,31 @@
+<div class="rail">
+  <div class="rail__search">
+    <mat-icon class="rail__search-icon" aria-hidden="true">search</mat-icon>
+    <input
+      class="rail__input"
+      type="search"
+      placeholder="Search"
+      aria-label="Search publications"
+      [value]="search()"
+      (input)="onInput($any($event.target).value)"
+    />
+  </div>
+
+  <h2 class="rail__heading" id="category-heading">Categories</h2>
+
+  <ul class="rail__list" aria-labelledby="category-heading">
+    @for (item of categories; track item.code) {
+      <li>
+        <button
+          type="button"
+          class="rail__item"
+          [class.rail__item--active]="category() === item.code"
+          [attr.aria-pressed]="category() === item.code"
+          (click)="select(item.code)"
+        >
+          {{ item.name }}
+        </button>
+      </li>
+    }
+  </ul>
+</div>

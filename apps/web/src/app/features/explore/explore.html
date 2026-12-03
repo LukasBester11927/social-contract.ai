@@ -1,0 +1,130 @@
+<section class="intro">
+  <div class="sc-container intro__inner">
+    <p class="sc-eyebrow">Explore</p>
+    <!-- Each phrase carries the arrow after it and refuses to break, so a
+         narrow screen wraps between phrases rather than inside one. The
+         arrows are decoration; a screen reader hears the phrases as a list. -->
+    <h1 class="sc-title intro__title">
+      @for (phrase of headline; track phrase; let last = $last) {
+        <span class="intro__phrase"
+          >{{ phrase }}
+          @if (!last) {
+            <span class="sc-visually-hidden">, </span
+            ><mat-icon class="intro__arrow" aria-hidden="true">arrow_forward</mat-icon>
+          }
+        </span>
+      }
+    </h1>
+    <p class="sc-lead intro__lead"><sc-brand-text [text]="lead" /></p>
+
+    <sc-explore-search class="intro__search" [initial]="filter()" />
+
+    <!-- Left out once a filter is set, so the results sit straight under the
+         search that produced them. -->
+    @if (!isFiltered()) {
+      <div class="about" role="list">
+        @for (item of about; track item.title) {
+          <article class="about__item" role="listitem">
+            <span class="about__icon" aria-hidden="true">
+              <mat-icon>{{ item.icon }}</mat-icon>
+            </span>
+            <h2 class="about__title">{{ item.title }}</h2>
+            <p class="about__body">{{ item.body }}</p>
+          </article>
+        }
+      </div>
+    }
+  </div>
+</section>
+
+@if (isFiltered()) {
+  <sc-explore-results
+    [filter]="filter()"
+    [page]="page()"
+    (pageChange)="onPage($event)"
+  />
+} @else {
+  <div class="sc-container glance">
+    <sc-register-glance />
+  </div>
+
+  <!-- Dropped entirely on a first visit rather than shown empty. Nothing has
+       been looked at yet, and a heading over a blank row reads as a rail that
+       failed to load. -->
+  @if (recent().length > 0) {
+    <sc-card-rail class="recent" heading="Recently viewed" headingId="rail-recent">
+      @for (item of recent(); track item.code) {
+        <sc-municipality-card [municipality]="item" />
+      }
+    </sc-card-rail>
+  }
+
+  <div class="showroom">
+    <div class="sc-container showroom__inner">
+      <header class="showroom__intro">
+        <p class="sc-eyebrow">Inside the platform</p>
+        <h2 class="sc-title">See the data before you sign in</h2>
+        <p class="sc-lead">
+          Every preview below is drawn from the register as it stands today. Sign in and
+          the same screens open up in full, for every municipality.
+        </p>
+      </header>
+
+      <sc-feature-row
+        eyebrow="Municipal scorecards"
+        heading="One score, and the story behind it"
+        headingId="feature-scorecard"
+        body="Each municipality gets a Social Contract Index score, a band and its movement since the last period, alongside the facts that give it context."
+        [points]="scorecardPoints"
+      >
+        <a
+          rowActions
+          class="sc-btn sc-btn--outline row-action"
+          [routerLink]="[]"
+          [queryParams]="{ sort: 'name_asc' }"
+        >
+          Browse every municipality
+          <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+        </a>
+        <sc-scorecard-preview />
+      </sc-feature-row>
+
+      <sc-feature-row
+        eyebrow="Provincial context"
+        heading="Every municipality in the context of its province"
+        headingId="feature-provinces"
+        body="Compare a province's own assessment with the average of its municipalities, and see where the two part company."
+        [points]="provincePoints"
+        [reverse]="true"
+      >
+        <sc-province-context />
+      </sc-feature-row>
+
+      <sc-feature-row
+        eyebrow="Score bands"
+        heading="How the country is doing, at a glance"
+        headingId="feature-bands"
+        body="Scores fall into bands that say what they mean. See how many municipalities sit in each."
+        [points]="bandPoints"
+      >
+        <sc-band-spread />
+      </sc-feature-row>
+
+      <section class="portal" aria-labelledby="portal-heading">
+        <header class="showroom__intro">
+          <p class="sc-eyebrow">In the portal</p>
+          <h2 class="sc-title" id="portal-heading">Go deeper once you are signed in</h2>
+          <p class="sc-lead">
+            Score history, evidence and action plans open for signed-in clients, along
+            with monthly data updates and purchased reports, in one secure place for
+            your team.
+          </p>
+        </header>
+
+        <sc-portal-previews />
+      </section>
+    </div>
+  </div>
+}
+
+<sc-purchase-plate />

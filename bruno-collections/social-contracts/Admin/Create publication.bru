@@ -1,0 +1,69 @@
+meta {
+  name: Create publication
+  type: http
+  seq: 10
+}
+
+post {
+  url: {{baseUrl}}/admin/publications
+  body: multipartForm
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:multipart-form {
+  file: @file(/absolute/path/to/report.pdf)
+  ~cover: @file(/absolute/path/to/cover.png)
+  title: Audit Outcomes 2024/25
+  abstract: What the auditor general found across the 257 municipalities.
+  publicationType: report
+  category: audit_outcomes
+  requiresPurchase: false
+  ~slug: audit-outcomes-2024-25
+  ~status: published
+  ~publishedOn: 2025-03-01
+  ~year: 2024/25
+  ~scope: cpt
+}
+
+assert {
+  res.status: eq 201
+}
+
+docs {
+  creates a document and stores its PDF in one request.
+  multipart/form-data, with the file in the "file" part.
+
+  multipart rather than json because the file comes with it,
+  and a two step "create the row, then upload to it" leaves a
+  publication with nothing to download whenever the second
+  request never arrives.
+
+  title is the only required field. the rest default to
+  something safe to get wrong: draft, type report, no theme,
+  not paywalled. so the ordinary flow is create as a draft,
+  check the file with Download publication file, then publish
+  with Update publication.
+
+  publishing straight from here works but needs publishedOn
+  with it. without it the answer is a 422 naming the field,
+  rather than the 500 that chk_publication_published would
+  otherwise produce.
+
+  year is a reporting_period.label such as 2024/25 and scope
+  is an index_scope.slug. both are resolved to ids here, and
+  naming one that does not exist is a 400.
+
+  the slug is derived from the title when it is not given.
+  a slug already in use answers 409 rather than being quietly
+  suffixed: two reports with the same title is usually a
+  double submit, and audit-outcomes-2 hides that.
+
+  the PDF goes in "file", pdf only, up to 25MB. cover art is
+  the optional "cover" part: png, jpg or webp, up to 5MB. the
+  two have separate ceilings, so a 20MB "thumbnail" is
+  refused naming the field it came in.
+}

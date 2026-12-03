@@ -1,0 +1,27 @@
+.git
+.github
+.husky
+.vscode
+.idea
+.nx
+.angular
+node_modules
+dist
+coverage
+tmp
+out-tsc
+
+.env
+.env.*
+!.env.example
+
+bruno-collections
+**/*.md
+!README.md
+
+Dockerfile
+.dockerignore
+docker-compose*.yml
+
+# Terraform and deploy scripts for AWS. Nothing in them is needed to build an image.
+infra

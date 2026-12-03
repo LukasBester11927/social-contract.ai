@@ -1,0 +1,13 @@
+// The column keeps the footer at the bottom of the viewport on a page too
+// short to fill it, without the footer floating over the content.
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.layout__content {
+  flex: 1 1 auto;
+  // The skip link moves focus here, and the ring around a whole page is noise.
+  outline: none;
+}

@@ -1,0 +1,46 @@
+<article class="card">
+  <div class="card__top">
+    @if (publication().category; as category) {
+      <p class="card__badge">
+        <span class="card__dot" aria-hidden="true"></span>
+        {{ category.name }}
+      </p>
+    } @else {
+      <!-- Keeps the download link hard right on an unfiled document. -->
+      <span></span>
+    }
+
+    @if (publication().canDownload) {
+      <!-- A button, not a link: the file lives behind a request this card
+           cannot put in an href, since the token is attached by an
+           interceptor. -->
+      <button
+        type="button"
+        class="sc-arrow-link card__action"
+        [disabled]="downloading()"
+        (click)="onDownload()"
+      >
+        <span>{{ downloading() ? 'Preparing' : 'Download' }}</span>
+        <mat-icon>download</mat-icon>
+      </button>
+    } @else {
+      <a class="sc-arrow-link card__action" [routerLink]="access().path">
+        <span>{{ access().label }}</span>
+        <mat-icon>lock</mat-icon>
+      </a>
+    }
+  </div>
+
+  <h3 class="card__title">{{ publication().title }}</h3>
+
+  @if (publication().abstract; as abstract) {
+    <p class="card__abstract">{{ abstract }}</p>
+  }
+
+  @if (publication().publishedOn; as publishedOn) {
+    <p class="card__added">
+      <mat-icon aria-hidden="true">calendar_today</mat-icon>
+      <span>Added {{ publishedOn | date: 'd MMM y' }}</span>
+    </p>
+  }
+</article>

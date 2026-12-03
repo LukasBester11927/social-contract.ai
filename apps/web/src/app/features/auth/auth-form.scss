@@ -1,0 +1,268 @@
+// Shared by the sign-in and registration screens, which are the same column
+// with different middles: mark, heading, tabs, fields, submit.
+
+.auth {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.auth__head {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  text-align: center;
+}
+
+// The mark on its own, without the wordmark. The wordmark is already in the
+// footer of this pane, and twice on one screen reads as a mistake.
+.auth__mark {
+  display: block;
+  width: 2.25rem;
+  height: auto;
+  margin-bottom: 1rem;
+}
+
+.auth__heading {
+  margin: 0;
+  color: var(--sc-ink);
+  font: var(--mat-sys-headline-medium);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.auth__subheading {
+  margin: 0;
+  color: var(--sc-body);
+  font: var(--mat-sys-body-large);
+}
+
+.auth__form {
+  display: grid;
+  gap: 1.25rem;
+}
+
+// Wraps an input that has a button sitting inside it, so the button can be
+// positioned against the box rather than against the field's grid row, which
+// also holds the label and the error message.
+.auth__control {
+  position: relative;
+  display: grid;
+}
+
+// Room for the eye. Without it a long password runs under the button.
+.auth__control .sc-input {
+  padding-right: 3.25rem;
+}
+
+.auth__reveal {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0.375rem;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--sc-radius-pill);
+  background: none;
+  color: var(--sc-subtle);
+  cursor: pointer;
+
+  &:hover {
+    color: var(--sc-body);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--sc-blue-600);
+    outline-offset: -2px;
+  }
+
+  .mat-icon {
+    width: 1.25rem;
+    height: 1.25rem;
+    font-size: 1.25rem;
+    line-height: 1.25rem;
+  }
+}
+
+.auth__submit {
+  width: 100%;
+  min-height: 3.25rem;
+  border-radius: var(--sc-radius-sm);
+  font: var(--mat-sys-title-small);
+  font-weight: 500;
+
+  &[disabled] {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+// A failure from the server, above the button rather than below it, so it is
+// not pushed under the fold on a short viewport.
+.auth__failure {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border-radius: var(--sc-radius-sm);
+  background: var(--sc-tint-red);
+  color: var(--sc-danger);
+  font: var(--mat-sys-body-medium);
+}
+
+.auth__legal {
+  display: grid;
+  gap: 0.375rem;
+
+  // The global checkbox styling colours these blue but leaves the browser's
+  // underline on. The design has them plain until hovered.
+  a {
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+// Invitation only: the three shapes the accept-an-invitation screen adds.
+//
+// The address is shown rather than typed, because the invitation is for one
+// address and the API reads it off the row. Giving it the filled ground the
+// inputs use made it read as a text box, which invites a click that does
+// nothing, so it is outlined on the page's own background instead: same
+// height and rhythm as the fields around it, visibly not one of them.
+.auth__pending {
+  margin: 0;
+  color: var(--sc-body);
+  font: var(--mat-sys-body-medium);
+}
+
+.auth__fixed {
+  margin: 0;
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--sc-line);
+  border-radius: var(--sc-radius-sm);
+  color: var(--sc-subtle);
+  font: var(--mat-sys-body-large);
+  overflow-wrap: anywhere;
+}
+
+.auth__hint {
+  margin: 0;
+  color: var(--sc-subtle);
+  font: var(--mat-sys-body-small);
+}
+
+// Password reset only: the confirmation that replaces the form once it has
+// done its job, and the way back to the sign-in screen beneath it. The
+// confirmation is green rather than the neutral `auth__pending`, because it
+// is the end of the task rather than a wait.
+.auth__notice {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border-radius: var(--sc-radius-sm);
+  background: var(--sc-tint-green);
+  color: var(--sc-success);
+  font: var(--mat-sys-body-medium);
+  overflow-wrap: anywhere;
+}
+
+.auth__back {
+  justify-self: center;
+  color: var(--sc-blue-600);
+  font: var(--mat-sys-label-large);
+  font-weight: 500;
+  text-decoration: none;
+
+  &:hover {
+    color: var(--sc-blue-700);
+    text-decoration: underline;
+  }
+}
+
+// Sign-in only: the "stay logged in" box and the forgot-password link share a
+// row. They wrap rather than shrink, because the checkbox label is a sentence
+// and truncating it would leave "Stay logged in for 30..." on a narrow pane.
+.login__options {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.login__forgot {
+  color: var(--sc-blue-600);
+  font: var(--mat-sys-label-large);
+  font-weight: 500;
+  text-decoration: none;
+
+  &:hover {
+    color: var(--sc-blue-700);
+    text-decoration: underline;
+  }
+}
+
+// Registration only: the strength meter under the password box.
+.strength {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+.strength__track {
+  height: 0.25rem;
+  border-radius: var(--sc-radius-pill);
+  background: var(--sc-line);
+  overflow: hidden;
+}
+
+.strength__fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: currentColor;
+  transition: inline-size 150ms ease;
+}
+
+// Colour lives on the track and the bar inherits it through `currentColor`,
+// so a level is one declaration rather than one per element.
+.strength__track--weak {
+  color: var(--sc-danger);
+}
+
+.strength__track--fair {
+  color: var(--sc-band-amber-500);
+}
+
+.strength__track--good {
+  color: var(--sc-band-green-500);
+}
+
+.strength__track--strong {
+  color: var(--sc-band-green-700);
+}
+
+.strength__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0;
+  font: var(--mat-sys-body-small);
+}
+
+.strength__label {
+  color: var(--sc-ink);
+  font-weight: 500;
+}
+
+.strength__value {
+  color: var(--sc-body);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .strength__fill {
+    transition: none;
+  }
+}

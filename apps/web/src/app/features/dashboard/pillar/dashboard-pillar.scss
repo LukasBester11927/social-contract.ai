@@ -1,0 +1,155 @@
+// A column inside `Dashboard`'s content pane, the same as the overview.
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+// `.card`, `.card__title` and `.card__empty` repeat the overview's because
+// Angular scopes each component's styles to its own template, so the
+// overview's rules never reach this one.
+.card {
+  margin: 0;
+  background: var(--sc-surface);
+  border: 1px solid var(--sc-line);
+  border-radius: var(--sc-radius-md);
+  box-shadow: var(--sc-shadow-card);
+  padding: 1.25rem;
+}
+
+.card__title {
+  margin: 0 0 0.75rem;
+  font: var(--mat-sys-title-medium);
+  color: var(--sc-ink);
+}
+
+.card__body {
+  margin: 0;
+  color: var(--sc-body);
+  font: var(--mat-sys-body-medium);
+  white-space: pre-line;
+}
+
+.card__empty {
+  color: var(--sc-subtle);
+  font: var(--mat-sys-body-medium);
+}
+
+.pillar-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.pillar-header__title {
+  margin: 0;
+  font: var(--mat-sys-title-large);
+  color: var(--sc-ink);
+}
+
+.pillar-header__info {
+  // Pulled in against the header's gap, so it reads as part of the title
+  // rather than as the next pill along.
+  margin-inline-start: -0.5rem;
+  color: var(--sc-subtle);
+}
+
+.pillar-header__period,
+.pillar-header__assessment {
+  padding: 0.25rem 0.75rem;
+  border-radius: var(--sc-radius-pill);
+  font: var(--mat-sys-label-medium);
+}
+
+.pillar-header__period {
+  background: var(--sc-surface-muted);
+  color: var(--sc-body);
+}
+
+.pillar-header__assessment {
+  background: var(--sc-blue-050);
+  color: var(--sc-blue-700);
+}
+
+// The bars take whatever width is left and the tiles sit in a narrow column
+// beside them. `align-items: start` keeps the bars card from stretching to
+// the height of the tiles when a pillar has only a few metrics.
+.scores-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(12rem, 16rem);
+  align-items: start;
+  gap: 1rem;
+}
+
+.stat-column {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+// Too narrow for two columns: the tiles drop below the bars as a 2x2 grid.
+@media (max-width: 56rem) {
+  .scores-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stat-column {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.source-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin: 0;
+}
+
+.source-list__row {
+  padding-top: 1rem;
+  border-top: 1px solid var(--sc-line);
+
+  &:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  dd {
+    margin: 0.25rem 0 0;
+    color: var(--sc-body);
+    font: var(--mat-sys-body-medium);
+  }
+}
+
+.source-list__metric {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem;
+  color: var(--sc-ink);
+  font: var(--mat-sys-label-large);
+  font-weight: 500;
+}
+
+.source-list__ref {
+  color: var(--sc-subtle);
+  font: var(--mat-sys-label-medium);
+}
+
+.source-list__note {
+  color: var(--sc-subtle);
+  font-style: italic;
+}
+
+.prose-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+@media (max-width: 56rem) {
+  .prose-row {
+    grid-template-columns: 1fr;
+  }
+}

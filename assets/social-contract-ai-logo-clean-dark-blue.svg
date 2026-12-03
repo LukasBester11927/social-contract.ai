@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 170" role="img" aria-labelledby="title desc">
+  <title id="title">social-contract.ai</title>
+  <desc id="desc">social-contract.ai logo with a layered blue institutional mark.</desc>
+
+  <!-- Layered mark -->
+  <g transform="translate(22 23)">
+    <path d="M0 74 L0 126 L88 126 L88 30 C65 49 38 65 0 74 Z" fill="#0647C8"/>
+    <path d="M35 55 L35 126 L108 126 L108 14 C89 32 65 46 35 55 Z" fill="#0B63E5" opacity="0.92"/>
+    <path d="M70 39 L70 126 L127 126 L127 0 C112 16 93 29 70 39 Z" fill="#4B9CF5" opacity="0.72"/>
+  </g>
+
+  <!-- Clean wordmark -->
+  <text x="178" y="112"
+        fill="#0A2A5E"
+        font-family="Inter, Avenir Next, Helvetica Neue, Arial, sans-serif"
+        font-size="72"
+        font-weight="500"
+        letter-spacing="-2.4">social-contract.ai</text>
+</svg>

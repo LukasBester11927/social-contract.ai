@@ -1,0 +1,192 @@
+// A column of its own inside `Dashboard`'s content pane, which lays out the
+// header, the tab bar and this host as three flex items. Without the gap here
+// the sections below would sit flush against each other.
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+// ---------------------------------------------------------------------------
+// Stat cards
+// ---------------------------------------------------------------------------
+
+// ---------------------------------------------------------------------------
+// The reporting window
+// ---------------------------------------------------------------------------
+
+.range-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.range-bar__label {
+  color: var(--sc-subtle);
+  font: var(--mat-sys-label-medium);
+}
+
+.range-bar__reset {
+  padding: 0.25rem 0.5rem;
+  border: 0;
+  background: none;
+  color: var(--sc-blue-600);
+  font: var(--mat-sys-label-medium);
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+// Two across until a tile would be narrower than its value. "14 October
+// 2026" is set in the tile's headline size and does not fit half a phone.
+.stat-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 1rem;
+
+  // On a narrow screen the tiles go below the score and the pillars, at the
+  // breakpoint where the tab bar turns into a dropdown. Stacked above them
+  // they filled the first screen with two facts about the score before the
+  // score itself. Moved with `order` rather than in the template, so the
+  // wide layout keeps them on top; nothing in a tile can be focused, so
+  // the tab order has nothing to disagree with.
+  @media (max-width: 60rem) {
+    order: 1;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Cards, shared
+// ---------------------------------------------------------------------------
+
+.card {
+  background: var(--sc-surface);
+  border: 1px solid var(--sc-line);
+  border-radius: var(--sc-radius-md);
+  box-shadow: var(--sc-shadow-card);
+  padding: 1.25rem;
+}
+
+.card__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.card__title {
+  margin: 0;
+  font: var(--mat-sys-title-medium);
+  color: var(--sc-ink);
+}
+
+.card__empty {
+  margin: 0;
+  color: var(--sc-subtle);
+  font: var(--mat-sys-body-medium);
+}
+
+.year-pill {
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--sc-radius-pill);
+  background: var(--sc-surface-muted);
+  color: var(--sc-body);
+  font: var(--mat-sys-label-medium);
+}
+
+// A pill that names the period and changes nothing: the Score Metrics card
+// says which period inside the window it is reporting, and the range bar is
+// where the window is changed. The SCI Score card has none, since its chart
+// already spans the window the range bar shows.
+.year-pill--static {
+  padding: 0.25rem 0.625rem;
+}
+
+.main-grid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 1rem;
+  align-items: start;
+}
+
+@media (max-width: 72rem) {
+  .main-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Score card
+// ---------------------------------------------------------------------------
+
+.score-card {
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.score-card__band {
+  padding: 1.25rem;
+  background: var(--sc-band-amber-500);
+  color: var(--sc-on-accent);
+}
+
+.score-card__header {
+  margin-bottom: 0.75rem;
+}
+
+.score-card__title {
+  margin: 0;
+  font: var(--mat-sys-title-medium);
+  color: var(--sc-on-accent);
+}
+
+.score-card__headline {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.score-card__value {
+  font: var(--mat-sys-display-small);
+  font-weight: 700;
+}
+
+// White throughout, on-band, in both directions: the sign and the icon
+// already say up or down, and a colour swap on the amber band would need its
+// own contrast check for no real gain in clarity.
+.score-card__delta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--sc-on-accent);
+  font: var(--mat-sys-label-medium);
+
+  .mat-icon {
+    width: 1rem;
+    height: 1rem;
+    font-size: 1rem;
+  }
+}
+
+.score-card__body {
+  padding: 1.25rem;
+
+  // The chart's y-axis labels already make a gutter of their own, and on a
+  // phone every rem of padding comes off the plot.
+  @media (max-width: 40rem) {
+    padding: 1rem 0.75rem;
+  }
+}
+
+.score-card__empty {
+  margin: 0;
+  color: rgb(255 255 255 / 85%);
+  font: var(--mat-sys-body-medium);
+}

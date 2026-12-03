@@ -1,0 +1,39 @@
+meta {
+  name: Accept invitation
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/auth/invitations/{{invitationToken}}/accept
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "password": "{{password}}",
+    "displayName": "Invited User"
+  }
+}
+
+assert {
+  res.status: eq 201
+}
+
+script:post-response {
+  // Same as Login: later requests pick the token up through the bearer auth.
+  if (res.getStatus() === 201 && res.getBody()?.accessToken) {
+    bru.setVar('accessToken', res.getBody().accessToken);
+  }
+}
+
+docs {
+  the invitee sets their own password and the account comes
+  into being, with the role from the invitation and
+  `emailVerifiedAt` already stamped: the link arrived at that
+  address and was opened.
+
+  answers exactly as Register does, cookie included, so the
+  invitee lands signed in.
+}

@@ -1,0 +1,67 @@
+meta {
+  name: Update publication
+  type: http
+  seq: 11
+}
+
+patch {
+  url: {{baseUrl}}/admin/publications/{{publicationId}}
+  body: multipartForm
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:multipart-form {
+  status: published
+  publishedOn: 2025-03-01
+  ~file: @file(/absolute/path/to/report-v2.pdf)
+  ~cover: @file(/absolute/path/to/cover-v2.png)
+  ~clearCover: true
+  ~title: Audit Outcomes 2024/25, revised
+  ~abstract: 
+  ~category: financial_management
+  ~requiresPurchase: true
+  ~year: 2024/25
+  ~scope: cpt
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  changes a document and optionally replaces its PDF. also
+  multipart, so correcting a title and swapping the file are
+  one request rather than two that can half succeed.
+
+  every field is optional, and at least one of them or a new
+  file has to be present. a PATCH that silently does nothing
+  and answers 200 is how a client with a typo in its field
+  name goes unnoticed, so that one is a 400.
+
+  abstract, category, publishedOn, year and scope accept an
+  empty value to clear them. that is the only null a form
+  encoding has. the cover is the exception: a file part has no
+  empty form, so clearCover=true removes it. sending a new
+  cover wins over clearCover.
+
+  a change that carries no file can be sent as json instead,
+  with real booleans.
+
+  publishing needs a date, here or already stored, and answers
+  400 naming publishedOn when there is none.
+
+  replacing the file leaves the old media_asset and its bytes
+  in place. somebody may have been sold the edition they
+  downloaded, and the storage is cheap next to not being able
+  to say what was sold.
+
+  status=archived is how a document that was ever live gets
+  withdrawn: it comes off the public list and the row stays,
+  so entitlement and product keep resolving. Delete
+  publication is the other case, for a draft uploaded by
+  mistake.
+}

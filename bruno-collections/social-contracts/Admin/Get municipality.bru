@@ -1,0 +1,33 @@
+meta {
+  name: Get municipality
+  type: http
+  seq: 14
+}
+
+get {
+  url: {{baseUrl}}/admin/municipalities/{{municipalityId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  one municipality, in the same shape the list returns.
+
+  addressed by id rather than by the demarcation code the
+  public routes use, matching the user directory and the
+  publication library. the code is the register's own
+  identifier and is in the record; a management URL is about
+  a row.
+
+  the import route below is the exception and is keyed on
+  the code, because that is what the importer has always
+  taken.
+}

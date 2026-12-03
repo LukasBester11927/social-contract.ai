@@ -1,0 +1,39 @@
+// The dialog shell.
+//
+// Global because the panel Material creates for a dialog sits in an overlay at
+// the end of the body, outside the view of the component inside it: a
+// component stylesheet cannot reach `.mat-mdc-dialog-surface` at all. Only the
+// shell is here. Everything within the dialog is styled by its own component.
+
+.sc-dialog {
+  .mat-mdc-dialog-surface {
+    padding: 1.25rem;
+    border-radius: var(--sc-radius-lg);
+    background: var(--sc-surface);
+    box-shadow: var(--sc-shadow-raised);
+  }
+
+  // Material reserves room for a title bar and an actions row that these
+  // dialogs draw themselves.
+  .mat-mdc-dialog-content {
+    padding: 0;
+  }
+}
+
+// The dashboard sidebar's account menu.
+//
+// Global for the same reason the dialog shell above is: Material renders a
+// menu into an overlay at the end of the body, where `DashboardSidebar`'s own
+// stylesheet cannot reach it.
+//
+// Only the width is set. A menu holding one short item is otherwise about as
+// wide as a tooltip, which reads as a stray label floating over the
+// navigation rather than as a panel belonging to the account row it opened
+// from. The minimum is the sidebar's 17rem less its 0.875rem of padding
+// either side, so the panel lines up with the row underneath it.
+// Compounded with Material's own panel class rather than written alone:
+// `.mat-mdc-menu-panel` sets its own min-width, the two selectors weigh the
+// same, and Material's stylesheet is loaded after this one.
+.mat-mdc-menu-panel.sc-account-menu {
+  min-width: 15.25rem;
+}

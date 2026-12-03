@@ -1,0 +1,45 @@
+meta {
+  name: Delete publication
+  type: http
+  seq: 12
+}
+
+delete {
+  url: {{baseUrl}}/admin/publications/{{publicationId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+assert {
+  res.status: eq 204
+}
+
+docs {
+  deletes a document, its media_asset rows and its stored
+  bytes. the one route in this folder that is not
+  recoverable, which is why it stayed admin back when the rest
+  took an analyst.
+
+  for a draft uploaded by mistake, a duplicate, a test row.
+  to withdraw something that was ever live, use Update
+  publication with status=archived instead: the row stays and
+  everything referencing it keeps resolving.
+
+  409 when an entitlement references the publication, live or
+  revoked. entitlement.publication_id is ON DELETE CASCADE, so
+  deleting the document would delete the record that somebody
+  holds access to it, with no error and no trace. a revoked
+  one counts too, because that is the history of a refund.
+
+  409 when a product sells it. that FK is ON DELETE RESTRICT,
+  so the delete would fail anyway; checking first makes the
+  answer a conflict naming the problem rather than a 500.
+
+  the audit_log row survives either way. entity_id is a plain
+  uuid with no foreign key, which is what lets the trail
+  outlive what it describes.
+}

@@ -1,0 +1,26 @@
+meta {
+  name: Get stats
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/provinces/stats
+  body: none
+  auth: none
+}
+
+params:query {
+  ~year: 2024/25
+}
+
+assert {
+  res.status: eq 200
+  res.body.provinces.length: eq 9
+}
+
+docs {
+  provincial reports and the awards page from one call.
+  always returns all nine provinces, with empty cells
+  before the first import.
+}

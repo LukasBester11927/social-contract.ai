@@ -1,0 +1,28 @@
+meta {
+  name: Logout
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/auth/logout
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+assert {
+  res.status: eq 204
+}
+
+script:post-response {
+  bru.setVar('accessToken', '');
+}
+
+docs {
+  revokes the refresh token behind the `sc_rt`
+  cookie and clears it.
+}

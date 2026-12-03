@@ -1,0 +1,63 @@
+<h2 class="dialog__title" id="edit-user-title">Edit user</h2>
+
+<!-- The address and the name are the person's own, not an administrator's to
+     rewrite, so they are shown rather than offered as fields. -->
+<dl class="dialog__facts">
+  <dt>Email</dt>
+  <dd>{{ user.email }}</dd>
+  <dt>Name</dt>
+  <dd>{{ user.displayName || 'Not given' }}</dd>
+</dl>
+
+@if (isSelf()) {
+  <p class="dialog__note" role="note">
+    <mat-icon aria-hidden="true">info_outline</mat-icon>
+    <span>
+      This is your own account. You can change your municipalities, but not your own
+      role or suspension: ask another admin for those.
+    </span>
+  </p>
+}
+
+<form class="dialog__form" [formGroup]="form" (ngSubmit)="save()" novalidate>
+  <div class="sc-field">
+    <label class="sc-label" for="edit-user-role">Role</label>
+    <div class="form__select">
+      <select id="edit-user-role" class="sc-input" formControlName="role">
+        @for (role of roles; track role) {
+          <option [value]="role">{{ roleLabels[role] }}</option>
+        }
+      </select>
+      <mat-icon class="form__chevron" aria-hidden="true">expand_more</mat-icon>
+    </div>
+  </div>
+
+  <sc-municipality-access-picker
+    [(codes)]="municipalityCodes"
+    [overridden]="reachesEverything()"
+  />
+
+  <label class="sc-checkbox dialog__suspend">
+    <input type="checkbox" formControlName="disabled" />
+    <span>
+      Suspend this account
+      <small>
+        They keep their history and stop being able to sign in. This is how an account
+        is removed here: deleting the row would take the audit trail with it.
+      </small>
+    </span>
+  </label>
+
+  @if (errorMessage()) {
+    <p class="sc-error" role="alert">{{ errorMessage() }}</p>
+  }
+
+  <div class="dialog__actions">
+    <button type="button" class="sc-btn sc-btn--ghost" (click)="cancel()">
+      Cancel
+    </button>
+    <button type="submit" class="sc-btn sc-btn--primary" [disabled]="isSaving()">
+      {{ isSaving() ? 'Saving...' : 'Save changes' }}
+    </button>
+  </div>
+</form>

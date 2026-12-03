@@ -1,0 +1,49 @@
+.donut {
+  position: relative;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  aspect-ratio: 1;
+  width: 100%;
+  max-width: 17rem;
+}
+
+.donut__ring {
+  width: 100%;
+  height: 100%;
+}
+
+.donut__segment {
+  fill: none;
+  stroke-width: 19;
+}
+
+.donut__centre {
+  position: absolute;
+  display: grid;
+  gap: 0.25rem;
+  justify-items: center;
+  text-align: center;
+}
+
+.donut__caption {
+  color: var(--sc-body);
+  font: var(--mat-sys-title-medium);
+}
+
+.donut__score {
+  color: var(--sc-ink);
+  font-size: clamp(2.75rem, 7vw, 4rem);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+// The ramp: lightest segment at twelve o'clock, darkening clockwise. The ten
+// steps are theme tokens, so a rebrand changes the ring without touching this
+// file; the classes exist only to map a segment index onto its step.
+@for $i from 0 through 9 {
+  .donut__segment--#{$i} {
+    stroke: var(--sc-ramp-#{$i + 1});
+  }
+}

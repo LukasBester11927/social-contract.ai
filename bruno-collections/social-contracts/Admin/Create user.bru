@@ -1,0 +1,36 @@
+meta {
+  name: Create user
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/admin/invitations
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "email": "invited@example.com",
+    "role": "user"
+  }
+}
+
+assert {
+  res.status: eq 201
+}
+
+docs {
+  creates a user by inviting them. admin only. role is
+  optional and defaults to `user`.
+
+  the response carries no token: the link goes to the
+  invitee's inbox and nowhere else. locally, read it out of
+  Mailpit at http://localhost:8025 and paste the token into
+  the two requests in Auth.
+}

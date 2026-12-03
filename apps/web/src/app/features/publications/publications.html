@@ -1,0 +1,67 @@
+<section class="intro">
+  <div class="sc-container intro__inner">
+    <p class="sc-eyebrow">Publications</p>
+    <h1 class="sc-title sc-title--page intro__title">
+      Access free SCI reports and insights
+    </h1>
+    <p class="sc-lead intro__lead">
+      Explore our collection of complimentary reports and expert analyses. Stay informed
+      with the latest data, trends and findings from the Social Contract Index.
+    </p>
+  </div>
+</section>
+
+<section class="browse" aria-labelledby="browse-heading">
+  <div class="sc-container browse__inner">
+    <h2 class="sc-title" id="browse-heading">Browse our publications</h2>
+
+    <div class="browse__grid">
+      <sc-category-rail
+        class="browse__rail"
+        [search]="searchDraft()"
+        [category]="filter().category"
+        (searchChange)="searchDraft.set($event)"
+        (categoryChange)="onCategory($event)"
+      />
+
+      <!-- Busy rather than hidden while a page loads: the results are replaced
+           in place, and blanking them makes every keystroke flash the layout. -->
+      <div class="browse__results" [attr.aria-busy]="isLoading()">
+        @if (errorMessage(); as message) {
+          <p class="browse__notice browse__notice--error" role="alert">{{ message }}</p>
+        } @else if (items().length === 0 && !isLoading()) {
+          <p class="browse__notice">
+            No publications match that. Try a different search or category.
+          </p>
+        } @else {
+          @if (downloadError(); as message) {
+            <p class="browse__notice browse__notice--error" role="alert">
+              {{ message }}
+            </p>
+          }
+
+          <div class="browse__list">
+            @for (item of items(); track item.slug) {
+              <sc-publication-card
+                [publication]="item"
+                [downloading]="downloading() === item.slug"
+                (download)="onDownload($event)"
+              />
+            }
+          </div>
+        }
+
+        @if (meta(); as meta) {
+          @if (meta.totalPages > 1) {
+            <sc-pager
+              class="browse__pager"
+              [page]="meta.page"
+              [totalPages]="meta.totalPages"
+              (pageChange)="onPage($event)"
+            />
+          }
+        }
+      </div>
+    </div>
+  </div>
+</section>

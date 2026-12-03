@@ -1,0 +1,112 @@
+.intro {
+  background: var(--sc-canvas);
+}
+
+.intro__inner {
+  padding-block: clamp(3rem, 7vw, 5rem) clamp(2rem, 5vw, 3rem);
+}
+
+// Sized to sit on one line at desktop width; the page-title size broke it
+// into three ragged ones. Below that it wraps only between phrases: without
+// `flex-wrap` the nowrap phrases ran off the side of a phone instead.
+.intro__title {
+  font-size: clamp(1.5rem, 3vw, 2.5rem);
+  display: flex;
+  flex-wrap: wrap;
+  row-gap: 0.25em;
+}
+
+.intro__phrase {
+  white-space: nowrap;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+.intro__arrow {
+  width: 0.8em;
+  height: 0.8em;
+  margin-inline: 0.15em;
+  font-size: 0.8em;
+  color: var(--sc-blue-600);
+}
+
+.intro__lead {
+  max-width: 38rem;
+}
+
+.intro__search {
+  display: block;
+  margin-top: clamp(2rem, 5vw, 3rem);
+}
+
+.about {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1.5rem, 4vw, 2.5rem);
+  margin-top: clamp(2.5rem, 6vw, 4rem);
+}
+
+.about__item {
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
+}
+
+.about__icon {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: var(--sc-blue-100);
+  color: var(--sc-blue-600);
+}
+
+.about__title {
+  margin: 0;
+  color: var(--sc-ink);
+  font: var(--mat-sys-title-large);
+  font-weight: 600;
+}
+
+.about__body {
+  margin: 0;
+  color: var(--sc-body);
+  font: var(--mat-sys-body-large);
+  line-height: 1.6;
+}
+
+@media (max-width: 60rem) {
+  .about {
+    grid-template-columns: 1fr;
+  }
+}
+
+.glance {
+  padding-block: clamp(2rem, 5vw, 3rem) 0;
+}
+
+.recent {
+  padding-block: clamp(2.5rem, 6vw, 4rem) 0;
+}
+
+.showroom__inner {
+  display: grid;
+  gap: clamp(4rem, 10vw, 7rem);
+  padding-block: clamp(4rem, 9vw, 6rem);
+}
+
+.showroom__intro {
+  max-width: 42rem;
+  margin-inline: auto;
+  text-align: center;
+}
+
+.portal .showroom__intro {
+  margin-bottom: clamp(2.5rem, 6vw, 4rem);
+}
+
+.row-action {
+  margin-top: 2rem;
+}

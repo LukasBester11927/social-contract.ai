@@ -1,0 +1,27 @@
+:host {
+  display: block;
+  background: var(--sc-canvas);
+}
+
+.hero {
+  padding-block: clamp(3rem, 8vw, 6rem) 3rem;
+  text-align: center;
+}
+
+.hero__heading {
+  margin: 0 auto 1.5rem;
+  max-width: 52rem;
+  color: var(--sc-ink);
+  font-size: clamp(2.25rem, 5.5vw, 4.25rem);
+  font-weight: 500;
+  line-height: 1.07;
+  letter-spacing: -0.025em;
+}
+
+.hero__lead {
+  margin: 0 auto clamp(2rem, 5vw, 3.5rem);
+  max-width: 36rem;
+  color: var(--sc-body);
+  font: var(--mat-sys-title-medium);
+  font-weight: 400;
+}

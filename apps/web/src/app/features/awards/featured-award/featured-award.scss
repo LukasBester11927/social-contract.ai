@@ -1,0 +1,114 @@
+:host {
+  display: block;
+}
+
+.plate {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(2.5rem, 6vw, 4rem) clamp(1.5rem, 5vw, 4rem);
+  border-radius: var(--sc-radius-lg);
+  background: linear-gradient(135deg, var(--sc-plate-from), var(--sc-plate-to));
+  color: var(--sc-footer-ink);
+  text-align: center;
+}
+
+.plate__arcs {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+// The province's letters, cropped by the plate on three sides. `z-index`
+// rather than `opacity` on a white fill, so the letters keep the gradient's
+// depth instead of flattening it.
+.plate__watermark {
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  z-index: -1;
+  color: var(--sc-on-band-fill);
+  font-size: clamp(12rem, 30vw, 22rem);
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+  transform: translateY(-50%);
+  user-select: none;
+}
+
+.plate__inner {
+  max-width: 42rem;
+  margin-inline: auto;
+}
+
+.plate__trophy {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  margin: 0 auto 1.5rem;
+  border-radius: 50%;
+  background: var(--sc-blue-600);
+  color: var(--sc-on-accent);
+
+  .mat-icon {
+    width: 1.5rem;
+    height: 1.5rem;
+    font-size: 1.5rem;
+  }
+}
+
+.plate__eyebrow {
+  margin: 0 0 0.75rem;
+  font: var(--mat-sys-headline-small);
+  font-weight: 400;
+}
+
+.plate__name {
+  margin: 0 0 1rem;
+  font-size: clamp(2rem, 4.5vw, 3.25rem);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+// A list rather than a sentence, so a missing seat town drops a bullet instead
+// of leaving a dangling separator.
+.plate__facts {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin: 0 0 1.75rem;
+  padding: 0;
+  list-style: none;
+  color: var(--sc-footer-muted);
+  font: var(--mat-sys-title-medium);
+  font-weight: 400;
+
+  li + li::before {
+    content: '';
+    display: inline-block;
+    width: 0.25rem;
+    height: 0.25rem;
+    margin-inline-end: 0.75rem;
+    border-radius: 50%;
+    background: currentcolor;
+    vertical-align: middle;
+  }
+}
+
+.plate__citation {
+  margin: 0 0 1.75rem;
+  font: var(--mat-sys-body-large);
+  line-height: 1.6;
+}
+
+.plate__actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}

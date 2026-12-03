@@ -1,0 +1,94 @@
+<main class="content">
+  @if (errorMessage(); as message) {
+    <!-- The whole page and not a banner above it. Every tab below reads
+         `stats()`, which is still the empty default here, so leaving them
+         rendered would draw a municipality with no name and no score beside
+         a message saying the request failed. -->
+    <section class="access-denied" role="alert">
+      <mat-icon class="access-denied__icon" aria-hidden="true">
+        {{ isForbidden() ? 'lock' : 'error_outline' }}
+      </mat-icon>
+      <h1 class="access-denied__title">
+        {{
+          isForbidden()
+            ? 'You do not have access to this municipality'
+            : 'This dashboard could not be loaded'
+        }}
+      </h1>
+      <p class="access-denied__body">{{ message }}</p>
+      <a class="sc-btn sc-btn--primary" routerLink="/dashboard">
+        Back to your municipalities
+      </a>
+    </section>
+  } @else {
+    <header class="overview-header">
+      <sc-score-ring
+        class="overview-header__ring"
+        [score]="scoreDisplay()"
+        [colour]="scoreColour()"
+      />
+
+      <div class="overview-header__identity">
+        <h1 class="overview-header__name">
+          {{ stats().header.name || 'Loading...' }}
+        </h1>
+        <p class="overview-header__place">{{ place() }}</p>
+        @if (stats().header.type.shortLabel) {
+          <span class="overview-header__badge">
+            <span class="overview-header__dot"></span>
+            {{ stats().header.type.shortLabel }}
+          </span>
+        }
+      </div>
+
+      <div class="overview-header__actions">
+        @if (stats().header.websiteUrl) {
+          <a
+            class="sc-btn sc-btn--outline sc-btn--sm"
+            [href]="stats().header.websiteUrl"
+            target="_blank"
+            rel="noopener"
+          >
+            Visit website
+            <mat-icon aria-hidden="true">open_in_new</mat-icon>
+          </a>
+        }
+      </div>
+    </header>
+
+    <nav class="tabs" aria-label="Municipality dashboard sections">
+      @for (tab of tabs; track tab.path) {
+        <a
+          class="tabs__tab"
+          [routerLink]="tab.path || '.'"
+          routerLinkActive="tabs__tab--active"
+          [routerLinkActiveOptions]="{ exact: true }"
+          ariaCurrentWhenActive="page"
+          (isActiveChange)="$event && openTab.set(tab.path)"
+        >
+          {{ tab.label }}
+        </a>
+      }
+    </nav>
+
+    <div class="tabs-select">
+      <label class="sc-visually-hidden" for="dashboard-section"
+        >Dashboard section</label
+      >
+      <select
+        id="dashboard-section"
+        class="sc-input"
+        (change)="selectTab($any($event.target).value)"
+      >
+        @for (tab of tabs; track tab.path) {
+          <option [value]="tab.path" [selected]="tab.path === openTab()">
+            {{ tab.label }}
+          </option>
+        }
+      </select>
+      <mat-icon class="tabs-select__chevron" aria-hidden="true">expand_more</mat-icon>
+    </div>
+
+    <router-outlet />
+  }
+</main>

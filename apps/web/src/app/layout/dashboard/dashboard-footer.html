@@ -1,0 +1,15 @@
+<footer class="footer">
+  <p class="footer__legal">
+    &copy; {{ currentYear }} Social-Contract.ai. All rights reserved.
+  </p>
+
+  <nav class="footer__nav" aria-label="Legal">
+    <ul class="footer__list">
+      @for (link of links; track link.path) {
+        <li>
+          <a class="footer__link" [routerLink]="link.path">{{ link.label }}</a>
+        </li>
+      }
+    </ul>
+  </nav>
+</footer>

@@ -1,0 +1,36 @@
+.coming-soon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  max-width: 32rem;
+  margin: clamp(3rem, 10vw, 6rem) auto;
+  padding: 3rem 2rem;
+  border: 1px solid var(--sc-line);
+  border-radius: var(--sc-radius-md);
+  background: var(--sc-surface);
+  text-align: center;
+}
+
+.coming-soon__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: var(--sc-surface-muted);
+  color: var(--sc-blue-600);
+}
+
+.coming-soon__title {
+  margin: 0;
+  font: var(--mat-sys-headline-small);
+  color: var(--sc-ink);
+}
+
+.coming-soon__body {
+  margin: 0;
+  color: var(--sc-body);
+  font: var(--mat-sys-body-large);
+}

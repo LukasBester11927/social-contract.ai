@@ -1,0 +1,31 @@
+meta {
+  name: Update enquiry
+  type: http
+  seq: 2
+}
+
+patch {
+  url: {{baseUrl}}/admin/enquiries/{{enquiryId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "status": "responded"
+  }
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  status is the only field a caller may set. moving to
+  `responded` stamps the responder and the timestamp from the
+  token; moving away from it clears them again.
+}

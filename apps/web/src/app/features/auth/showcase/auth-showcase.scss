@@ -1,0 +1,238 @@
+// The host is a grid item stretched to the full pane by `AuthLayout`, but the
+// plate is an element inside it, which would otherwise be only as tall as its
+// own content. One grid here passes that height down.
+:host {
+  display: grid;
+}
+
+// The blue plate. A gradient rather than a flat fill, matching the services
+// page's plate, with the arcs and the card stack layered over it.
+.showcase {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  // The still life, the claim and the controls are one block centred in the
+  // plate, rather than three rows sharing out the slack. Giving the cards a
+  // `1fr` row instead pins the controls to the bottom edge, which leaves a
+  // widening gap under the copy as the viewport grows.
+  grid-template-rows: auto auto auto;
+  align-content: center;
+  gap: clamp(2rem, 4vh, 3rem);
+  padding: clamp(2rem, 5vw, 4.5rem);
+  background: linear-gradient(150deg, var(--sc-plate-from), var(--sc-plate-to));
+  color: var(--sc-footer-ink);
+}
+
+.showcase__arcs {
+  position: absolute;
+  // Anchored to the bottom and overhanging on both sides, so only the
+  // shoulders of the rings cross the plate and the curve reads as shallow.
+  inset: auto -8% -22% -8%;
+  height: 62%;
+  color: rgb(255 255 255 / 20%);
+}
+
+// The card stack: the trend card with the score card overlapping its lower
+// right corner. Grid rather than absolute offsets so the overlap survives the
+// cards changing size with the viewport.
+.showcase__stack {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 11rem;
+  justify-items: end;
+  max-width: 42rem;
+  width: 100%;
+  margin-inline: auto;
+  // Reserves the score card's overhang. A transform is invisible to layout,
+  // so without this the copy starts directly under the trend card and the
+  // longer headings run behind the card that is hanging over them.
+  padding-bottom: 3.25rem;
+}
+
+.showcase__card {
+  border-radius: var(--sc-radius-md);
+  background: var(--sc-surface);
+  box-shadow: var(--sc-shadow-raised);
+}
+
+.showcase__card--trend {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  // Right padding is short so the lines run under the score card rather than
+  // stopping politely beside it, which is what makes the two read as stacked.
+  padding: 1.25rem 1.25rem 1rem;
+  width: 100%;
+}
+
+.showcase__card-title {
+  color: var(--sc-ink);
+  font: var(--mat-sys-title-small);
+  font-weight: 500;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--sc-line);
+}
+
+.showcase__trend {
+  display: block;
+  width: 100%;
+  height: clamp(5rem, 11vh, 7.5rem);
+}
+
+// `preserveAspectRatio: none` on the svg stretches the geometry, and a scaled
+// stroke would thicken with it. This keeps every line a true hairline.
+.showcase__trend-line {
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.showcase__trend-line--top {
+  stroke: var(--sc-ramp-10);
+}
+
+.showcase__trend-line--mid {
+  stroke: var(--sc-blue-500);
+}
+
+.showcase__trend-line--low {
+  stroke: var(--sc-blue-300);
+}
+
+.showcase__months {
+  display: flex;
+  justify-content: space-between;
+  // The axis stops short of the right edge because the score card covers that
+  // corner; a label under it would be half hidden.
+  padding: 0 30% 0 0;
+  margin: 0;
+  list-style: none;
+  color: var(--sc-subtle);
+  font: var(--mat-sys-label-medium);
+}
+
+.showcase__card--score {
+  grid-column: 2;
+  grid-row: 1;
+  // Lifts the card out of the trend card's flow and drops it over the corner.
+  // `align-self: end` plus the translate is what produces the overhang.
+  align-self: end;
+  transform: translate(18%, 28%);
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  padding: 0.75rem;
+}
+
+// The donut is drawn for a full-width marketing section, so it is scaled down
+// rather than re-drawn. Only the type needs correcting for the smaller ring.
+.showcase__card--score sc-sci-donut {
+  width: 100%;
+
+  ::ng-deep .donut__caption {
+    font: var(--mat-sys-label-large);
+  }
+
+  ::ng-deep .donut__score {
+    font-size: 2.25rem;
+  }
+
+  ::ng-deep .donut__segment {
+    stroke-width: 24;
+  }
+}
+
+.showcase__copy {
+  position: relative;
+  display: grid;
+  gap: 1rem;
+  max-width: 30rem;
+  margin-inline: auto;
+  text-align: center;
+}
+
+.showcase__heading {
+  margin: 0;
+  font: var(--mat-sys-headline-large);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.showcase__body {
+  margin: 0;
+  color: var(--sc-footer-muted);
+  font: var(--mat-sys-body-large);
+  text-wrap: pretty;
+}
+
+.showcase__controls {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+}
+
+.showcase__arrow {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--sc-footer-ink);
+  cursor: pointer;
+  opacity: 0.85;
+
+  &:hover {
+    opacity: 1;
+  }
+
+  .mat-icon {
+    width: 1.5rem;
+    height: 1.5rem;
+    font-size: 1.5rem;
+  }
+}
+
+.showcase__dots {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.showcase__dot {
+  display: block;
+  width: 0.5rem;
+  height: 0.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--sc-radius-pill);
+  background: var(--sc-blue-400);
+  cursor: pointer;
+  transition:
+    width 200ms ease,
+    background-color 200ms ease;
+}
+
+// The current slide's dot stretches into a bar rather than just changing
+// colour, so position is legible without relying on the blue/white contrast.
+.showcase__dot--current {
+  width: 3.5rem;
+  background: var(--sc-footer-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .showcase__dot {
+    transition: none;
+  }
+}

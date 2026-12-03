@@ -1,0 +1,39 @@
+<ul class="score-bars" [attr.aria-label]="label()">
+  @for (bar of bars(); track bar.key) {
+    <li class="score-bars__row">
+      <!-- The name on a line of its own, drawn only on a phone, where the
+           label inside the bar is hidden instead. One of the two is always
+           `display: none`, so a screen reader hears the name once. -->
+      <span class="score-bars__name">{{ bar.label }}</span>
+      <span class="score-bars__track">
+        @if (bar.score === null) {
+          <span
+            class="score-bars__label score-bars__label--unscored"
+            [scTruncatedTooltip]="bar.label"
+            ><span class="score-bars__text">{{ bar.label }}</span></span
+          >
+        } @else {
+          <span
+            class="score-bars__label score-bars__bar"
+            [style.background]="bar.colour"
+            [style.width.%]="barWidth(bar.score)"
+            [scTruncatedTooltip]="bar.label"
+            ><span class="score-bars__text">{{ bar.label }}</span></span
+          >
+        }
+      </span>
+      <span
+        class="score-bars__score"
+        [class.score-bars__score--unscored]="bar.score === null"
+        >{{ bar.display }}</span
+      >
+      @if (bar.description; as description) {
+        <sc-info-tip
+          class="score-bars__info"
+          [text]="description"
+          [subject]="bar.label"
+        />
+      }
+    </li>
+  }
+</ul>

@@ -1,0 +1,28 @@
+meta {
+  name: Get action plan
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/municipalities/CPT/action-plan
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+params:query {
+  ~year: 2024/25
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  the action plan tab. requires a token. one entry per metric
+  with a plan, each carrying its numbered steps.
+}

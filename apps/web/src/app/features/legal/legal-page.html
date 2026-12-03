@@ -1,0 +1,51 @@
+<article class="legal">
+  <div class="sc-container legal__inner">
+    <button type="button" class="legal__back" (click)="goBack()">
+      <mat-icon aria-hidden="true">arrow_back</mat-icon>
+      <span class="legal__back-label">Back</span>
+    </button>
+
+    <header class="legal__head">
+      @if (updatedAt(); as updated) {
+        <p class="legal__updated">Last updated {{ updated | date: 'd MMM y' }}</p>
+      }
+
+      <h1 class="legal__title">{{ title() }}</h1>
+
+      @for (block of body().intro; track $index) {
+        @if (block.type === 'list') {
+          <ul class="legal__list legal__list--lead">
+            @for (item of block.items; track $index) {
+              <li>{{ item }}</li>
+            }
+          </ul>
+        } @else {
+          <p class="legal__lead">{{ block.text }}</p>
+        }
+      }
+    </header>
+
+    @if (errorMessage(); as message) {
+      <p class="legal__notice legal__notice--error" role="alert">{{ message }}</p>
+    } @else if (!hasContent() && !isLoading()) {
+      <p class="legal__notice">This page has not been written yet.</p>
+    }
+
+    @for (section of body().sections; track section.heading) {
+      <section class="legal__section">
+        <h2 class="legal__heading">{{ section.heading }}</h2>
+        @for (block of section.blocks; track $index) {
+          @if (block.type === 'list') {
+            <ul class="legal__list">
+              @for (item of block.items; track $index) {
+                <li>{{ item }}</li>
+              }
+            </ul>
+          } @else {
+            <p class="legal__paragraph">{{ block.text }}</p>
+          }
+        }
+      </section>
+    }
+  </div>
+</article>

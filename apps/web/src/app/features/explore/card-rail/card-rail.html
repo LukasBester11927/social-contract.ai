@@ -1,0 +1,25 @@
+<section class="rail" [attr.aria-labelledby]="headingId()">
+  <div class="sc-container rail__head">
+    <h2 class="sc-title rail__title" [id]="headingId()">{{ heading() }}</h2>
+
+    @if (viewAllPath(); as path) {
+      <a class="sc-arrow-link" [routerLink]="path" [queryParams]="viewAllQuery()">
+        <span>View all</span>
+        <mat-icon>arrow_forward</mat-icon>
+      </a>
+    }
+  </div>
+
+  <!-- `tabindex` because the scrollbar is hidden: without it the cards past
+       the right edge are reachable by mouse and by nothing else. -->
+  <div
+    class="rail__track"
+    role="group"
+    tabindex="0"
+    [attr.aria-labelledby]="headingId()"
+  >
+    <div class="rail__items">
+      <ng-content />
+    </div>
+  </div>
+</section>

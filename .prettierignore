@@ -1,0 +1,11 @@
+# Generated or vendored output that Prettier must not rewrite.
+/dist
+/coverage
+/.angular
+/.nx/cache
+/.nx/workspace-data
+/.nx/self-healing
+package-lock.json
+
+# drizzle-kit owns these; reformatting breaks its checksums.
+apps/api/src/db/migrations

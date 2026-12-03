@@ -1,0 +1,46 @@
+// The segmented tab bar: a pill-shaped track with the active tab raised on
+// it. The municipality overview and User Management both draw one.
+//
+// A mixin rather than a global class, so each component keeps its own
+// encapsulated copy and the auth screens' unrelated `.tabs` cannot pick these
+// rules up by sharing the name. Expects `.tabs`, `.tabs__tab` and
+// `.tabs__tab--active` in the template.
+@mixin segmented {
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    width: fit-content;
+    padding: 0.25rem;
+    background: var(--sc-surface-muted);
+    border-radius: var(--sc-radius-pill);
+  }
+
+  .tabs__tab {
+    padding: 0.5rem 1rem;
+    border: none;
+    border-radius: var(--sc-radius-pill);
+    background: transparent;
+    color: var(--sc-body);
+    font: var(--mat-sys-label-large);
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+    white-space: nowrap;
+
+    &:hover:not(.tabs__tab--active) {
+      color: var(--sc-ink);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--sc-blue-600);
+      outline-offset: 2px;
+    }
+  }
+
+  .tabs__tab--active {
+    background: var(--sc-surface);
+    color: var(--sc-ink);
+    box-shadow: var(--sc-shadow-card);
+  }
+}

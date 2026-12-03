@@ -1,0 +1,189 @@
+:host {
+  display: block;
+}
+
+// Horizontal scroll is the fallback, not the plan: a seven-column table does
+// not fit a phone at a readable size, and shrinking the type until it does is
+// worse than asking for a swipe.
+.table__scroll {
+  overflow-x: auto;
+  border-radius: var(--sc-radius-md);
+  background: var(--sc-surface);
+  box-shadow: var(--sc-shadow-card);
+  transition: opacity 150ms ease;
+}
+
+.table__scroll--busy {
+  opacity: 0.55;
+}
+
+.table {
+  width: 100%;
+  min-width: 48rem;
+  border-collapse: collapse;
+  text-align: start;
+}
+
+// Both cell types are positioned so that `.table__sr-only` inside them has a
+// containing block. Without it the hidden text resolves against the initial
+// containing block, escapes `.table__scroll` and drags the whole page sideways
+// on a phone: the table is 48rem wide and the viewport is not.
+th,
+td {
+  position: relative;
+}
+
+th {
+  padding: 1rem 1.25rem;
+  background: var(--sc-blue-100);
+  color: var(--sc-blue-800);
+  font: var(--mat-sys-label-large);
+  font-weight: 500;
+  text-align: start;
+  white-space: nowrap;
+}
+
+th:first-child {
+  border-start-start-radius: var(--sc-radius-md);
+}
+
+th:last-child {
+  border-start-end-radius: var(--sc-radius-md);
+}
+
+td {
+  padding: 1.125rem 1.25rem;
+  border-top: 1px solid var(--sc-line);
+  color: var(--sc-body);
+  font: var(--mat-sys-body-large);
+  vertical-align: middle;
+}
+
+// The header already reads as the top edge, so the first row needs no rule
+// above it.
+tbody tr:first-child td {
+  border-top: 0;
+}
+
+[data-align='center'] {
+  text-align: center;
+}
+
+[data-align='end'] {
+  text-align: end;
+}
+
+.table__text[data-tone='strong'] {
+  color: var(--sc-ink);
+  font-weight: 500;
+}
+
+.table__text[data-tone='muted'] {
+  color: var(--sc-subtle);
+}
+
+.table__pill {
+  display: inline-block;
+  min-width: 2.75rem;
+  padding: 0.3125rem 0.75rem;
+  border-radius: var(--sc-radius-pill);
+  background: var(--sc-surface-muted);
+  color: var(--sc-ink);
+  font: var(--mat-sys-label-large);
+  font-weight: 500;
+  text-align: center;
+}
+
+// The pill's shape with the band's colour behind it, and white type on top,
+// the same as the pillar badges on the dashboard overview.
+.table__score {
+  display: inline-block;
+  min-width: 2.75rem;
+  padding: 0.3125rem 0.75rem;
+  border-radius: var(--sc-radius-pill);
+  color: var(--sc-on-accent);
+  font: var(--mat-sys-label-large);
+  font-weight: 600;
+  text-align: center;
+}
+
+.table__trend {
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.625rem;
+
+  .mat-icon {
+    width: 1.125rem;
+    height: 1.125rem;
+    font-size: 1.125rem;
+  }
+}
+
+// Tinted by direction rather than by whether the news is good. A fall in the
+// SCI is always a fall, and a table of 250 rows is not the place to explain
+// that a rise in one column would be bad in another.
+.table__trend[data-direction='up'] {
+  background: var(--sc-tint-green);
+  color: var(--sc-band-green-700);
+}
+
+.table__trend[data-direction='down'] {
+  background: var(--sc-tint-red);
+  color: var(--sc-band-red-500);
+}
+
+.table__trend[data-direction='flat'] {
+  background: var(--sc-blue-050);
+  color: var(--sc-blue-600);
+}
+
+.table__open {
+  display: inline-grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid var(--sc-line);
+  border-radius: 50%;
+  color: var(--sc-ink);
+  text-decoration: none;
+
+  .mat-icon {
+    width: 1.125rem;
+    height: 1.125rem;
+    font-size: 1.125rem;
+  }
+
+  &:hover {
+    border-color: var(--sc-blue-300);
+    background: var(--sc-blue-050);
+    color: var(--sc-blue-700);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--sc-blue-600);
+    outline-offset: 2px;
+  }
+}
+
+.table__empty-cell {
+  color: var(--sc-subtle);
+}
+
+.table__nothing {
+  padding-block: 3rem;
+  color: var(--sc-body);
+  text-align: center;
+}
+
+.table__sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

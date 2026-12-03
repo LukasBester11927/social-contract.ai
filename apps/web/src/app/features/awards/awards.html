@@ -1,0 +1,63 @@
+<section class="intro">
+  <div class="sc-container intro__inner">
+    <p class="sc-eyebrow">Awards</p>
+    <h1 class="sc-title sc-title--page intro__title">
+      Recognising commitment to service in South Africa
+    </h1>
+    <p class="sc-lead intro__lead">
+      Celebrate municipalities making measurable progress. Annual awards highlight
+      dedication, innovation, and positive impact for communities.
+    </p>
+  </div>
+</section>
+
+<!-- The whole band is dropped when there is nothing in it, rather than
+     collapsed to an empty message. Before the first import there are no award
+     categories at all, and a band of padding under the intro reads as a page
+     that failed to load. -->
+@if (hasWinners() || hasFailed()) {
+  <section class="winners" [attr.aria-busy]="isLoading()">
+    <div class="sc-container winners__inner">
+      @if (hasFailed()) {
+        <p class="winners__notice winners__notice--error" role="alert">
+          This year's awards could not be loaded. Please try again.
+        </p>
+      }
+
+      @for (category of provincial(); track category.code) {
+        <section
+          class="winners__group"
+          [attr.aria-labelledby]="'award-' + category.code"
+        >
+          <h2 class="sc-title" [id]="'award-' + category.code">{{ category.name }}</h2>
+
+          @if (category.description; as description) {
+            <p class="sc-lead sc-lead--measured winners__blurb">{{ description }}</p>
+          }
+
+          @if (category.winners.length > 0) {
+            <div class="winners__grid">
+              @for (winner of category.winners; track winner.municipality.code) {
+                <sc-award-card [winner]="winner" />
+              }
+            </div>
+          } @else if (!isLoading()) {
+            <p class="winners__notice">
+              This year's awards have not been announced yet.
+            </p>
+          }
+        </section>
+      }
+
+      @if (overall(); as winner) {
+        <sc-featured-award
+          class="winners__featured"
+          [winner]="winner"
+          [period]="periodLabel()"
+        />
+      }
+    </div>
+  </section>
+}
+
+<sc-quick-links [items]="nextSteps" label="Where to go next" />

@@ -1,0 +1,38 @@
+<button type="button" class="dialog__close" aria-label="Close" (click)="close()">
+  <mat-icon aria-hidden="true">close</mat-icon>
+</button>
+
+<h2 class="dialog__title" id="pillar-guide-title">{{ title() }}</h2>
+<p class="dialog__intro">
+  The Social Contract Index scores each municipality on these pillars of governance.
+  Every pillar is scored out of 10 from the metrics beneath it, and the pillars are
+  weighted and combined into one overall score.
+</p>
+
+@if (pillars().length > 0) {
+  <ul class="pillars">
+    @for (pillar of pillars(); track pillar.code) {
+      <li class="pillars__item">
+        <span class="pillars__icon" aria-hidden="true">
+          <mat-icon>{{ pillar.icon }}</mat-icon>
+        </span>
+        <div class="pillars__text">
+          <h3 class="pillars__name">{{ pillar.name }}</h3>
+          @if (pillar.description; as description) {
+            <p class="pillars__description">{{ description }}</p>
+          }
+        </div>
+      </li>
+    }
+  </ul>
+} @else if (lookups.hasFailed()) {
+  <p class="dialog__status" role="alert">
+    The pillars could not be loaded. Please try again in a moment.
+  </p>
+} @else {
+  <p class="dialog__status" aria-live="polite">Loading the pillars...</p>
+}
+
+<div class="dialog__footer">
+  <button type="button" class="sc-btn sc-btn--primary" (click)="close()">Close</button>
+</div>

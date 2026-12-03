@@ -1,0 +1,125 @@
+<sc-preview-frame title="Municipal scorecard" [note]="'Live data'">
+  @if (hasSubject()) {
+    <div
+      class="card"
+      [class.card--loading]="isLoading()"
+      [attr.aria-busy]="isLoading()"
+    >
+      <div class="card__head">
+        <sc-score-ring [score]="displayScore()" [colour]="colour()" [size]="5.5" />
+
+        <div class="card__identity">
+          <!-- Announced as it changes, so a screen reader hears which
+               municipality the next button moved to. -->
+          <p class="card__name" aria-live="polite">
+            {{ stats().header.name || 'Loading...' }}
+          </p>
+          <p class="card__place">{{ place() }}</p>
+          <div class="card__tags">
+            @if (stats().header.type.shortLabel) {
+              <span class="tag">{{ stats().header.type.shortLabel }}</span>
+            }
+            @if (stats().score.band; as band) {
+              <span class="tag tag--band" [style.--tag-colour]="colour()">
+                {{ band.name }}
+              </span>
+            }
+          </div>
+        </div>
+      </div>
+
+      <dl class="facts">
+        <div class="facts__item">
+          <dt>Since last period</dt>
+          <dd>
+            @if (movement(); as move) {
+              <span
+                class="facts__move"
+                [class.facts__move--up]="move.up === true"
+                [class.facts__move--down]="move.up === false"
+              >
+                <mat-icon aria-hidden="true">{{ move.icon }}</mat-icon>
+                {{ move.label }}
+              </span>
+            } @else {
+              -
+            }
+          </dd>
+        </div>
+        <div class="facts__item">
+          <dt>Report date</dt>
+          <dd>{{ (stats().score.reportDate | date: 'd MMM y') ?? '-' }}</dd>
+        </div>
+        <div class="facts__item">
+          <dt>Population</dt>
+          <dd>{{ (stats().header.population | number) ?? '-' }}</dd>
+        </div>
+        <div class="facts__item">
+          <dt>Households</dt>
+          <dd>{{ (stats().header.householdCount | number) ?? '-' }}</dd>
+        </div>
+      </dl>
+
+      @if (pillarRows().length > 0) {
+        <div class="pillars">
+          <p class="pillars__heading">
+            Pillar scores
+            @if (lockedCount() > 0) {
+              <span class="pillars__lock">
+                <mat-icon aria-hidden="true">lock</mat-icon>
+                {{ lockedCount() }} more in the portal
+              </span>
+            }
+          </p>
+          <ul class="pillars__list">
+            @for (row of pillarRows(); track row.code) {
+              <li class="pillars__row" [class.pillars__row--locked]="row.locked">
+                <span class="pillars__name">{{ row.name }}</span>
+                <span class="pillars__track" aria-hidden="true">
+                  <span
+                    class="pillars__fill"
+                    [style.width.%]="row.width"
+                    [style.background]="row.colour"
+                  ></span>
+                </span>
+                <span class="pillars__score">
+                  @if (row.locked) {
+                    <mat-icon class="pillars__score-lock" aria-label="Locked"
+                      >lock</mat-icon
+                    >
+                  } @else {
+                    {{ row.score }}
+                  }
+                </span>
+              </li>
+            }
+          </ul>
+        </div>
+      }
+
+      <div class="stepper">
+        <button
+          type="button"
+          class="sc-btn sc-btn--outline sc-btn--sm"
+          aria-label="Previous municipality"
+          (click)="step(-1)"
+        >
+          <mat-icon aria-hidden="true">chevron_left</mat-icon>
+        </button>
+        <span class="stepper__count"
+          >{{ index() + 1 }} of {{ candidates().length }}</span
+        >
+        <button
+          type="button"
+          class="sc-btn sc-btn--outline sc-btn--sm"
+          aria-label="Next municipality"
+          (click)="step(1)"
+        >
+          <mat-icon aria-hidden="true">chevron_right</mat-icon>
+        </button>
+      </div>
+    </div>
+  } @else {
+    <p class="empty">Scorecards appear here once the first period is published.</p>
+  }
+</sc-preview-frame>

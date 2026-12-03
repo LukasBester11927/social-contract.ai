@@ -1,0 +1,87 @@
+.faq {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.faq__item {
+  border-bottom: 1px solid var(--sc-line);
+
+  &:first-child {
+    border-top: 1px solid var(--sc-line);
+  }
+}
+
+// The heading carries no type of its own: the button inside it does, so the
+// clickable area is the whole row rather than just the words.
+.faq__question {
+  margin: 0;
+  font: inherit;
+}
+
+.faq__trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  width: 100%;
+  padding: 1.5rem 0;
+  border: none;
+  background: none;
+  color: var(--sc-ink);
+  font: var(--mat-sys-title-medium);
+  font-weight: 500;
+  text-align: start;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--sc-blue-700);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--sc-blue-600);
+    outline-offset: 2px;
+    border-radius: 0.25rem;
+  }
+}
+
+.faq__toggle {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  flex: none;
+  border: 1px solid var(--sc-line);
+  border-radius: 50%;
+  color: var(--sc-subtle);
+
+  .mat-icon {
+    width: 1rem;
+    height: 1rem;
+    font-size: 1rem;
+  }
+}
+
+.faq__trigger:hover .faq__toggle {
+  border-color: var(--sc-blue-300);
+  color: var(--sc-blue-600);
+}
+
+.faq__answer {
+  padding-bottom: 1.5rem;
+
+  p {
+    margin: 0;
+    max-width: 40rem;
+    color: var(--sc-body);
+    font: var(--mat-sys-body-large);
+  }
+
+  p + p {
+    margin-top: 0.75rem;
+  }
+
+  a {
+    color: var(--sc-blue-600);
+  }
+}
