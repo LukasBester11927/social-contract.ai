@@ -35,7 +35,7 @@ export interface FooterColumn {
 /** The header, left to right. */
 export const PRIMARY_NAV: readonly NavLink[] = [
   { label: 'Explore', path: '/explore' },
-  { label: 'Phase 2', path: '/phase-2' },
+  { label: 'AI Governance Lab', path: '/phase-2' },
   { label: 'Publications', path: '/publications' },
   { label: 'Services', path: '/services' },
   { label: 'Contact', path: '/contact' },
