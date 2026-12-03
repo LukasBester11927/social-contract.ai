@@ -1,0 +1,47 @@
+# Reconstructed from the "What is not committed" section of README.md; the
+# handover archive did not include the original.
+
+# Environment: only the example is committed
+.env
+.env.*
+!.env.example
+
+# Keys and certificates
+*.pem
+*.key
+id_rsa*
+certs/
+secrets/
+
+# Build output
+dist/
+tmp/
+out-tsc/
+*.tsbuildinfo
+
+# Dependencies and caches
+node_modules/
+.angular/
+.nx/cache
+.nx/workspace-data
+
+# Test artefacts
+coverage/
+playwright-report/
+test-results/
+
+# Logs
+*.log
+npm-debug.log*
+logs/
+
+# Local-only Compose tweaks
+docker-compose.override.yml
+
+# OS and editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
