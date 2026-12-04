@@ -1,0 +1,50 @@
+name: Deploy Lightsail staging
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lightsail-staging
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: lightsail-staging
+    env:
+      STAGING_SSH_HOST: 13.60.86.24
+      STAGING_SSH_USER: scdeploy
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Build frontend and API
+        run: |
+          npm ci --ignore-scripts
+          NX_DAEMON=false npx nx build web --configuration=docker
+          docker build -f apps/api/Dockerfile -t "sc-staging-api:$GITHUB_SHA" .
+      - name: Deploy to staging
+        env:
+          STAGING_SSH_KEY: ${{ secrets.STAGING_SSH_KEY }}
+          STAGING_SSH_KNOWN_HOSTS: 13.60.86.24 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIA9fiAw5ephJc0vLdwWUqGjNSEpgpNSiALml9J7pgT2k
+        run: |
+          set -euo pipefail
+          : "${STAGING_SSH_HOST:?}" "${STAGING_SSH_USER:?}" "${STAGING_SSH_KEY:?}" "${STAGING_SSH_KNOWN_HOSTS:?}"
+          install -d -m 700 ~/.ssh
+          umask 077
+          printf '%s\n' "$STAGING_SSH_KEY" > ~/.ssh/staging
+          printf '%s\n' "$STAGING_SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          target="$STAGING_SSH_USER@$STAGING_SSH_HOST"
+          connect=(ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -i ~/.ssh/staging "$target")
+          docker save "sc-staging-api:$GITHUB_SHA" | gzip | "${connect[@]}" load-image
+          "${connect[@]}" "start-api $GITHUB_SHA"
+          tar -czf - -C dist/apps/web/browser . | "${connect[@]}" publish-web
+          curl -fsS https://staging.social-contract.ai/api/health
+          curl -fsS https://staging.social-contract.ai/phase-2 >/dev/null

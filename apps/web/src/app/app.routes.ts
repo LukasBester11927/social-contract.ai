@@ -207,7 +207,7 @@ export const appRoutes: Route[] = [
       // questions.
       {
         path: 'phase-2',
-        title: 'Phase 2 | Social Contract',
+        title: 'AI Governance Lab | Social Contract',
         loadComponent: () =>
           import('./features/phase-2/phase-2-coming-soon').then(
             (m) => m.PhaseTwoComingSoon,
@@ -349,7 +349,7 @@ export const appRoutes: Route[] = [
       },
       {
         path: 'phase-2',
-        title: 'Phase 2 | Social Contract',
+        title: 'AI Governance Lab | Social Contract',
         loadComponent: () =>
           import('./features/phase-2/phase-2').then((m) => m.PhaseTwo),
       },
